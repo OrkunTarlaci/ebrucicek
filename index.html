@@ -251,6 +251,8 @@
         .bk { background:#fff; border:1px solid #C9D5C2; border-radius:1.5rem; box-shadow:0 18px 40px -26px rgba(24,57,43,.35); overflow:hidden; }
         .bk-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.25rem; padding:.6rem; background:#F3F6F0; border-bottom:1px solid #DDE5D8; }
         .bk-tabs button { display:flex; align-items:center; justify-content:center; gap:.5rem; padding:.65rem .3rem; border-radius:1rem; font-size:.82rem; font-weight:600; color:#4C5F55; line-height:1.15; transition:background .2s, color .2s; }
+        .bk-tabs button { text-align:center; }
+        @media (min-width:768px){ .bk-tabs { grid-template-columns:repeat(5,auto); } .bk-tabs button { white-space:nowrap; } }
         .bk-tabs button:hover { background:#fff; }
         .bk-no { flex:none; width:1.55rem; height:1.55rem; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:.75rem; background:#DDE5D8; color:#254D3A; }
         .bk-tabs button.is-done .bk-no { background:#F3DCDA; color:#8E3F4E; }
@@ -2582,11 +2584,14 @@
 
         // Çiçek çizimi önbelleği: aynı çiçek (çizim + renk) bir kez çizilir, sonra kopyalanır (sınırsız çiçekte de akıcı)
         const FLOWER_CACHE = new Map();
+        let FLOWER_UID = 0;
         function flowerArt(f) {
             const k = f.shape + '|' + f.color + '|' + f.center;
             let s = FLOWER_CACHE.get(k);
             if (!s) { s = flowerSvg(f, 0, 0); FLOWER_CACHE.set(k, s); }
-            return s;
+            // Her çizimin renk tanımı kendine ait olmalı: aynı adlı tanım gizli bir öğedeyse tarayıcı içini boş çizer
+            const n = 'f' + (++FLOWER_UID) + '_';
+            return s.replace(/(id="|url\(#)(?=pg|fl)/g, '$1' + n);
         }
 
         // Çiçek dizilimi: kubbe biçiminde, her çiçek hafif kaydırılıp döndürülür (el yapımı görünüm); arkadakiler biraz küçük
