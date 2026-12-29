@@ -18,9 +18,7 @@
     <meta property="og:locale" content="tr_TR">
     <link rel="icon" href="image/Ebru_cicek_logo.png" type="image/png">
 
-    <link rel="stylesheet" href="assets/site.css?v=809657d7">
-    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-    <link rel="dns-prefetch" href="https://res.cloudinary.com">
+    <link rel="stylesheet" href="assets/site.css?v=b1ccdf83">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="image/siyah-vazoda-pembe-gul-ve-pembe-beyaz-papatyalar-vbt1609-f6de637a-1726-4e61-9deb-5b4ca50a20e2.webp" fetchpriority="high">
@@ -158,21 +156,154 @@
         /* Günün Çiçeği animasyonları (beyaz parlama, ışıltı, nabız) bilgisayarda animasyonlar kapalı olsa bile çalışır: bilerek 'prefers-reduced-motion' ile kapatılmaz. */
         /* Hero video: poster görseli hemen görünür, video hazır olunca yumuşakça açılır */
         #heroVideo { opacity:1; }
-        #heroVideoLayer { background:url('https://res.cloudinary.com/tyrtartu/video/upload/so_0,c_limit,w_900,q_auto,f_jpg/v1792401060/Ebru_cicek.jpg') center/cover no-repeat; }
+        #heroVideoLayer { background:url('video/hero-mobile.webp') center/cover no-repeat; }
+        @media (min-width:768px){ #heroVideoLayer { background-image:url('video/hero-desktop.webp'); } }
         #heroVideoLayer.is-off #heroVideo { display:none; }
         #heroVideoToggle[hidden] { display:none; }
-        /* Video: hero'nun sol alanında (metnin arkasında), kenarları arka plana eriyecek şekilde maskelenir.
-           Mobil: üstten ~%64'ü kaplar, altı eriyerek kaybolur. Masaüstü: soldan ~%66'sı kaplar, sağa ve alta doğru erir. */
-        .hero-video-mask { -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%); mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%); }
-        @media (min-width:1024px){
-            .hero-video-mask {
-                -webkit-mask-image:linear-gradient(to right,#000 0%,#000 55%,transparent 100%),linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);
-                mask-image:linear-gradient(to right,#000 0%,#000 55%,transparent 100%),linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);
-                -webkit-mask-composite:source-in; mask-composite:intersect;
-            }
+        /* Video renkleri olduğu gibi görünür (üstünde krem perde yok). Mobil: yazısız, temiz bir blok.
+           Masaüstü: tam genişlikte, 16:9 (kadraj kesilmez, fazla büyütülmez); yalnızca sol tarafta yazının okunması için koyu yeşil bir geçiş vardır. */
+        .hero-tint { display:none; }
+        /* Günün Çiçeği (tablet): ince yatay şerit. Seçili ürün yoksa gizlenir. */
+        #heroImg { cursor:zoom-in; }
+        @media (min-width:768px) and (max-width:1023px){
+            .hero-day { max-width:none; }
+            .hero-day:has(#heroFeatured:empty) { display:none; }
+            .hero-day > div { display:grid; grid-template-columns:8.5rem minmax(0,1fr); gap:0; padding:.6rem; border-radius:1.5rem; border-color:rgba(201,213,194,.6); box-shadow:0 24px 50px -24px rgba(24,57,43,.45); }
+            .hero-day > div > div:first-child { aspect-ratio:auto; height:8.5rem; overflow:visible; background:none; border-radius:0; }
+            .hero-day #heroImg { border-radius:1.1rem; object-position:50% 12%; }
+            #heroFeaturedBadge { top:-1.5rem; left:-.1rem; right:auto; }
+            #heroFeaturedBadge .fav-badge { font-size:1.15rem; padding:.3rem .85rem; gap:.35rem; border-width:1.5px; }
+            #heroFeaturedBadge .fav-star { font-size:.6rem; }
+            .fav-card { margin:0; padding:0; height:100%; background:none; box-shadow:none; }
+            .fav-card-in { height:100%; padding:0 1rem 0 1.5rem; background:none; display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; grid-template-rows:1fr auto auto 1fr; column-gap:1.75rem; align-items:center; text-align:left; }
+            .fav-card-in::after, .fav-spark, .fav-card-in > p:last-child, .fav-orn::before, .fav-orn::after { display:none; }
+            .fav-card-in > .fav-orn { grid-column:1; grid-row:2; justify-content:flex-start; letter-spacing:.18em; }
+            .fav-card-in > h3 { grid-column:1; grid-row:3; margin-top:.25rem; font-size:1.3rem; line-height:1.25; }
+            .fav-card-in > div.mt-4 { grid-column:2; grid-row:1 / -1; margin:0; padding:0 0 0 1.75rem; border:0; border-left:1px solid #C9D5C2; border-radius:0; background:none; text-align:center; }
+            .fav-price { font-size:1.9rem; }
+            .fav-card-in > div.mt-3 { grid-column:3; grid-row:2; margin:0; }
+            .fav-card-in > p.text-rose { grid-column:3; grid-row:3; margin:.2rem 0 0; font-size:1rem; text-align:center; white-space:nowrap; }
+            .fav-card-in > .fav-cta { grid-column:4; grid-row:1 / -1; margin:0; width:auto; padding:.95rem 1.4rem; }
         }
-        .hero-tint { background:rgba(250,247,240,.62); }
-        @media (min-width:1024px){ .hero-tint { background:linear-gradient(to right, rgba(250,247,240,.74) 0%, rgba(250,247,240,.30) 100%); } }
+        @media (min-width:768px) and (max-width:1023px){
+            .fav-card-in { column-gap:1rem; padding:0 .5rem 0 1rem; }
+            .fav-card-in > div.mt-4 { padding-left:1rem; }
+            .fav-card-in > h3 { font-size:1.05rem; }
+            .fav-price { font-size:1.45rem; }
+            .fav-card-in > .fav-cta { padding:.8rem 1rem; font-size:.78rem; }
+        }
+        /* Bilgisayar: video baştan başa, üstünde renk katmanı yok. Yazı solda, okunurluk yalnızca harf gölgesiyle. */
+        @media (min-width:1024px){
+            #top { --hero-h:min(56.25vw, max(33rem, calc(100svh - 7rem))); }
+            #top main > section:first-child { padding-top:0; padding-bottom:0; }
+            #heroVideoLayer { height:var(--hero-h); background:#FAF7F0; }
+            #heroVideo { object-position:93% 30%; }
+            #heroVideoToggle { top:auto; bottom:1.25rem; right:1.5rem; width:2.5rem; height:2.5rem; opacity:.8; }
+            #top main > section:first-child .hero-grid { display:block; }
+            .hero-text { min-height:var(--hero-h); max-width:27rem; margin-left:var(--hx); display:flex; flex-direction:column; justify-content:center; position:relative; z-index:10; color:#fff; text-shadow:0 1px 2px rgba(10,25,18,.75), 0 0 14px rgba(10,25,18,.55), 0 0 34px rgba(10,25,18,.45); }
+            .hero-text .hero-cta a { text-shadow:none; }
+            .hero-text h1 { font-size:clamp(2.5rem, 3.3vw, 3.7rem); line-height:1.08; }
+            .hero-text > p { font-size:1.05rem; margin-top:1.25rem; max-width:27rem; color:#fff; font-weight:500; }
+            .hero-text h1 span { color:#FBDDE2; }
+            .hero-cta { margin-top:1.75rem; }
+            .hero-cta { gap:.7rem; }
+            .hero-cta a { padding:.85rem 1.25rem; font-size:.9rem; white-space:nowrap; flex:none; }
+            .hero-cta a:first-child { background:#A9505F; box-shadow:none; --tw-ring-shadow:0 0 #0000; }
+            .hero-cta a:first-child:hover { background:#8E3F4E; }
+            .hero-stats { margin:2rem 0 0; padding-top:1.25rem; max-width:29rem; border-color:rgba(255,255,255,.55); }
+            .hero-stats dd { color:#fff; font-weight:500; }
+            .hero-stats dt { font-size:1.15rem; }
+            /* Günün Çiçeği: videonun sağ üstünde kemer biçimli kart */
+            #top main > section:first-child { --hx:clamp(2rem, 5vw, 7rem); }
+            #top main > section:first-child > .max-w-7xl { position:static; max-width:none; padding:0; }
+            .hero-day { position:absolute; z-index:10; top:2rem; right:var(--hx); --dw:clamp(12.75rem, 17vw, 16rem); width:var(--dw); max-width:none; margin:0; }
+            .hero-day:has(#heroFeatured:empty) { display:none; }
+            .hero-day::before { content:""; position:absolute; inset:-.5rem; border:1px solid rgba(255,255,255,.75); border-radius:calc(var(--dw) / 2 + .5rem) calc(var(--dw) / 2 + .5rem) 2.1rem 2.1rem; pointer-events:none; }
+            .hero-day > div { padding:.5rem .5rem .9rem; border:0; border-radius:calc(var(--dw) / 2) calc(var(--dw) / 2) 1.7rem 1.7rem; background:#FFFDFA; box-shadow:0 26px 50px -22px rgba(10,25,18,.6); }
+            .hero-day > div > div:first-child { aspect-ratio:auto; height:clamp(11.5rem, 30svh, 16rem); overflow:visible; background:linear-gradient(180deg,#FBEFED,#F1D3D2); border-radius:calc(var(--dw) / 2 - .5rem) calc(var(--dw) / 2 - .5rem) 1.2rem 1.2rem; }
+            .hero-day #heroImg { border-radius:inherit; object-position:50% 0; mix-blend-mode:multiply; }
+            #heroFeaturedBadge { top:auto; bottom:-.95rem; }
+            #heroFeaturedBadge .fav-badge { font-size:1.2rem; padding:.25rem .95rem .3rem; gap:.4rem; border-width:2px; border-color:#FFFDFA; box-shadow:0 8px 18px -8px rgba(110,30,50,.6); }
+            #heroFeaturedBadge .fav-star { font-size:.55rem; }
+            .fav-card { margin:0; padding:0; background:none; box-shadow:none; }
+            .fav-card-in { padding:1.45rem .5rem 0; background:none; text-align:center; }
+            .fav-card-in::after, .fav-spark, .fav-orn, .fav-card-in > p:last-child, .fav-card-in > div.mt-4 > p:first-child, .fav-card-in > div.mt-3 { display:none; }
+            .fav-card-in > h3 { margin:0; font-size:1rem; line-height:1.3; }
+            .fav-card-in > div.mt-4 { margin:.3rem 0 0; padding:0; border:0; background:none; }
+            .fav-price { font-size:1.65rem; line-height:1.2; margin:0; }
+            .fav-card-in > p.text-rose { margin:.05rem 0 0; font-size:.74rem; font-weight:600; }
+            .fav-card-in > p.text-rose::before { content:"Kalan süre: "; font-weight:500; }
+            .fav-card-in > .fav-cta { width:auto; margin-top:.6rem; padding:.65rem 1.1rem; font-size:.78rem; white-space:nowrap; box-shadow:none; }
+            .fav-card-in > .fav-cta svg { display:none; }
+        }
+        /* Geniş ekran: yazı ve Günün Çiçeği ortada yan yana, kadın sağda arka planda */
+        @media (min-width:1280px){
+            /* --end: kartın sağ kenarı; videoda kadının yüzünün başladığı yer */
+            #top main > section:first-child { --gap:clamp(1.5rem, 3.2vw, 4.5rem); --tw:clamp(22rem, 26vw, 31rem); --end:calc(max(100vw, var(--hero-h) * 2.025) * .49); }
+            #heroVideo { object-position:0 30%; }
+            .hero-text { width:var(--tw); max-width:none; margin-left:calc(var(--end) - clamp(12.75rem, 17vw, 16rem) - var(--gap) - var(--tw)); }
+            .hero-text h1 { white-space:nowrap; font-size:clamp(2.3rem, 2.9vw, 3.5rem); }
+            .hero-cta a { font-size:clamp(.76rem, .8vw, .9rem); padding:.8rem clamp(.85rem, 1.05vw, 1.25rem); }
+            .hero-day { right:auto; left:calc(var(--end) - var(--dw)); top:calc(var(--hero-h) / 2); transform:translateY(-50%); }
+        }
+
+        /* Buket tasarlayıcı: tek panel, sekmeli adımlar */
+        .bk { background:#fff; border:1px solid #C9D5C2; border-radius:1.5rem; box-shadow:0 18px 40px -26px rgba(24,57,43,.35); overflow:hidden; }
+        .bk-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.25rem; padding:.6rem; background:#F3F6F0; border-bottom:1px solid #DDE5D8; }
+        .bk-tabs button { display:flex; align-items:center; justify-content:center; gap:.5rem; padding:.65rem .3rem; border-radius:1rem; font-size:.82rem; font-weight:600; color:#4C5F55; line-height:1.15; transition:background .2s, color .2s; }
+        .bk-tabs button:hover { background:#fff; }
+        .bk-no { flex:none; width:1.55rem; height:1.55rem; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:.75rem; background:#DDE5D8; color:#254D3A; }
+        .bk-tabs button.is-done .bk-no { background:#F3DCDA; color:#8E3F4E; }
+        .bk-tabs button[aria-selected="true"] { background:#254D3A; color:#FAF7F0; }
+        .bk-tabs button[aria-selected="true"] .bk-no { background:#FAF7F0; color:#254D3A; }
+        .bk-panel { padding:1.5rem; }
+        .bk-panel[hidden], .bk-btn[hidden] { display:none; }
+        .bk-panel .mb-6, .bk-panel .mb-5 { margin-bottom:1rem; }
+        .bk-panel h3 { font-size:1.2rem; }
+        .bk-panel h3 + p { font-size:.82rem; }
+        .bk-gap { height:1.5rem; }
+        .bk-foot { display:flex; align-items:center; gap:.6rem; padding:1rem 1.5rem; border-top:1px solid #DDE5D8; background:#FAF7F0; }
+        .bk-total { margin-right:auto; line-height:1.2; }
+        .bk-total span { display:block; font-size:.72rem; color:#4C5F55; }
+        .bk-total strong { font-family:'Playfair Display',Georgia,serif; font-size:1.5rem; color:#254D3A; }
+        .bk-btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.85rem 1.5rem; border-radius:999px; background:#254D3A; color:#FAF7F0; font-size:.88rem; font-weight:600; transition:background .2s, transform .1s; }
+        .bk-btn:hover { background:#18392B; } .bk-btn:active { transform:scale(.97); }
+        .bk-btn.is-ghost { background:transparent; color:#254D3A; border:1px solid #C9D5C2; } .bk-btn.is-ghost:hover { background:#fff; }
+        /* Çiçek satırları: ilk 10 çiçek ve seçilenler; gerisi "Tüm Çiçekler" panelinde */
+        #builderFlowersGrid { max-height:none; overflow:visible; padding-right:0; gap:.55rem; }
+        #builderFlowersGrid > div { padding:.5rem .55rem; gap:.4rem; border-radius:1rem; }
+        #builderFlowersGrid > .border-sage:nth-child(n+11) { display:none; }
+        #builderFlowersGrid h4 { font-size:.82rem; }
+        #builderFlowersGrid > div > div:first-child { gap:.55rem; }
+        #builderFlowersGrid > div > div:first-child > span { width:2.6rem; height:2.6rem; }
+        #builderFlowersGrid .stem-input { width:2.1rem; }
+        #openAllFlowersBtn { margin-top:.75rem; padding:.65rem .9rem; border-radius:1rem; }
+        #otherFlowersSummary { margin-top:.75rem; padding:.7rem .8rem; }
+        #sizeOptions button { padding:.8rem .5rem; }
+        #wrapColorOptions { grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5rem; }
+        #wrapColorOptions > * { padding:.65rem .2rem; gap:.4rem; grid-column:auto; border-radius:1rem; }
+        #wrapColorOptions > * span:first-child { width:2.3rem; height:2.3rem; }
+        #wrapColorOptions > * span:last-child { font-size:.7rem; }
+        #builderExtrasGrid { gap:.55rem; }
+        #builderExtrasGrid .extra-thumb { width:3.5rem; height:3.5rem; }
+        #builderExtrasGrid .extra-open { display:none; } /* büyük önizleme sayfayı uzatıyordu; "Eklendi ✓" düğmesi yeterli */
+        #builderExtrasGrid > div > div:first-child { padding:.55rem .6rem; gap:.65rem; }
+        #teslimat-bilgileri .gap-4 { gap:.75rem; }
+        #teslimat-bilgileri .dlv-input { padding:.7rem .85rem; border-radius:.9rem; }
+        #dlvAddress { height:4.4rem; }
+        @media (min-width:1024px){
+            #top main > #buket-tasarla { padding-top:4.5rem; padding-bottom:4.5rem; }
+            #buket-tasarla .mb-12 { margin-bottom:2rem; }
+            #buket-tasarla > div > .grid { gap:1.5rem; align-items:stretch; }
+            .bk-preview { height:100%; padding:1.25rem; box-shadow:0 18px 40px -26px rgba(24,57,43,.35); border-radius:1.5rem; display:flex; flex-direction:column; }
+            .bk-preview > div:nth-child(2) { aspect-ratio:auto; max-width:none; flex:1 1 16rem; min-height:16rem; }
+            #bouquetSvgPreview { position:absolute; inset:0; }
+            .bk-summary { margin-top:.9rem; padding:.9rem 1.1rem; }
+            .bk-summary > * + * { margin-top:.45rem; }
+            #previewFlowersList { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+            #cicek-turleri { height:100%; min-height:36rem; display:flex; flex-direction:column; }
+            .bk-panel { flex:1; }
+        }
 
         /* Koleksiyon karoları */
         .occ-tile img { transition: transform .8s var(--ease); }
@@ -181,14 +312,152 @@
         /* Sipariş adımları: masaüstünde bağlayıcı çizgi */
         @media (min-width:1024px){ .steps-line::before { content:""; position:absolute; left:12%; right:12%; top:1.55rem; height:1px; background:#C9D5C2; } }
 
+        /* Fotoğraf yakınlaştırma */
+        #lbImg { transition:opacity .2s, transform .22s var(--ease); will-change:transform; cursor:zoom-in; -webkit-user-drag:none; -webkit-touch-callout:none; }
+        #lightbox.is-zoomed #lbImg { cursor:grab; }
+        #lightbox.is-moving #lbImg { transition:opacity .2s; cursor:grabbing; }
+        #lightbox.is-zoomed [data-lb="prev"], #lightbox.is-zoomed [data-lb="next"], #lightbox.is-zoomed #lbHint { display:none; }
+        #lbZoom { position:absolute; left:50%; bottom:10.6rem; transform:translateX(-50%); z-index:10; display:flex; align-items:center; border-radius:999px; background:rgba(24,57,43,.82); border:1px solid rgba(250,247,240,.25); }
+        #lbZoom button { min-width:2.75rem; height:2.75rem; font-size:1.35rem; line-height:1; font-weight:600; border-radius:999px; }
+        #lbZoom button:hover { background:rgba(255,255,255,.14); }
+        #lbZoom button:disabled { opacity:.35; }
+        #lbZoom #lbZoomPct { min-width:3.6rem; font-size:.82rem; font-variant-numeric:tabular-nums; }
+        #lbHint { position:absolute; top:.6rem; left:0; right:0; text-align:center; pointer-events:none; animation:lbHint 4.5s ease both; }
+        #lbHint span { display:inline-block; padding:.4rem .9rem; border-radius:999px; background:rgba(24,57,43,.82); font-size:.78rem; }
+        #lbHint .lb-touch { display:none; }
+        @media (hover:none) and (pointer:coarse){ #lbHint .lb-touch { display:inline-block; } #lbHint .lb-mouse { display:none; } }
+        @keyframes lbHint { 0%{opacity:0} 10%,75%{opacity:1} 100%{opacity:0} }
+
         #mobileMenu { transition: max-height .3s var(--ease), opacity .2s; }
+
+        /* ===== Telefon düzeni (≤767px). Bilgisayar görünümünü etkilemez. ===== */
+        @media (max-width:767px){
+            .topstrip, .head-order { display:none; }
+            #top main > section { padding-top:2.5rem; padding-bottom:2.5rem; }
+            #top main > section:first-child { padding-top:0; padding-bottom:2rem; }
+            #top main h2 { font-size:1.65rem; line-height:1.2; margin-top:.5rem; }
+            /* Açılış: dikey video ilk ekranı kaplar, altı koyu yeşile erir; başlık ve düğmeler orada durur */
+            #top { --hero-h:clamp(30rem, calc(100svh - 8.4rem), 46rem); }
+            #heroVideoLayer { position:absolute; left:0; right:0; top:0; margin:0; aspect-ratio:auto; height:var(--hero-h); background:#18392B; }
+            #heroVideo { height:72%; bottom:auto; object-position:50% 30%; }
+            .hero-tint { display:block; background:linear-gradient(to bottom, rgba(24,57,43,0) 0%, rgba(24,57,43,0) 44%, rgba(24,57,43,.55) 59%, #18392B 71%); }
+            #heroVideoToggle { width:2.5rem; height:2.5rem; bottom:auto; top:.75rem; right:.75rem; opacity:.85; }
+            .hero-text { min-height:var(--hero-h); display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:1.1rem; color:#FAF7F0; }
+            .hero-text h1 { font-size:clamp(1.9rem, 9.2vw, 2.6rem); margin-top:.5rem; text-shadow:0 2px 16px rgba(10,25,18,.5); }
+            .hero-text h1 span { color:#F3DCDA; }
+            .hero-text > p { display:none; }
+            .hero-cta { flex-direction:row; gap:.6rem; margin-top:1rem; }
+            .hero-cta a { flex:1 1 0; width:auto; min-height:3rem; padding:.5rem .6rem; font-size:.84rem; line-height:1.2; text-align:center; }
+            .hero-cta a:first-child { background:#A9505F; }
+            .hero-cta a svg, .hero-cta a i { display:none; }
+            .hero-stats { width:100%; margin-top:1rem; padding-top:.8rem; gap:.5rem; text-align:center; border-color:rgba(250,247,240,.25); }
+            .hero-stats dt { font-size:1rem; }
+            .hero-stats dd { color:rgba(250,247,240,.85); font-size:.7rem; line-height:1.35; }
+            #top main > section:first-child .grid { gap:1.25rem; }
+            #top .hero-stats { gap:.5rem; }
+            @media (max-height:700px){ .hero-stats dd { display:none; } .hero-stats { padding-top:.6rem; } }
+
+            /* Günün Çiçeği: solda fotoğraf, sağda bilgi. Seçili ürün yoksa kart gizlenir. */
+            .hero-day { max-width:none; }
+            .hero-day:has(#heroFeatured:empty) { display:none; }
+            .hero-day > div { display:grid; grid-template-columns:42% 1fr; gap:.5rem; padding:.5rem; border-radius:1.5rem; align-items:stretch; }
+            .hero-day > div > div:first-child { aspect-ratio:auto; min-height:13rem; border-radius:1.1rem; }
+            #heroFeaturedBadge { top:.6rem; }
+            #heroFeaturedBadge .fav-badge { font-size:1.05rem; padding:.3rem .7rem; gap:.3rem; border-width:1px; }
+            #heroFeaturedBadge .fav-star { display:none; }
+            .fav-card { margin:0; padding:0; height:100%; background:none; box-shadow:none; }
+            .fav-card-in { height:100%; padding:.5rem .35rem; display:flex; flex-direction:column; justify-content:center; background:none; }
+            .fav-card-in::after, .fav-spark, .fav-orn, .fav-card-in > p:last-child { display:none; }
+            .fav-card-in h3 { font-size:1.02rem; margin-top:0; }
+            .fav-card-in > div.mt-4 { margin-top:.5rem; padding:0; border:0; background:none; }
+            .fav-price { font-size:1.6rem; }
+            .fav-card-in > div.mt-3 { margin-top:.4rem; }
+            .fav-card-in > p.text-rose { font-size:.85rem; margin-top:.1rem; }
+            .fav-cta { margin-top:.6rem; padding:.75rem .5rem; font-size:.78rem; }
+            .fav-cta svg { display:none; }
+
+            /* Koleksiyonlar: 3'lü küçük karolar */
+            #koleksiyonlar .mb-10, #koleksiyon .mb-8:first-child { margin-bottom:1.1rem; gap:.4rem; }
+            #occasionGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+            #occasionGrid .occ-tile { aspect-ratio:1/1.1; border-radius:1rem; }
+            #occasionGrid .occ-tile > span:last-child { padding:.55rem; }
+            #occasionGrid .occ-tile > span:last-child span:first-child { font-size:.88rem; }
+            #occasionGrid .occ-tile > span:last-child span:last-child { font-size:.66rem; margin-top:.1rem; }
+
+            /* Ürünler: yan yana iki kart */
+            #categoryFilterContainer { margin:0 -1rem 1rem; padding:0 1rem .25rem; }
+            #productGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+            #productGrid .pcard { border-radius:1.15rem; }
+            #productGrid .pcard > div:last-child { padding:.7rem; gap:.35rem; }
+            #productGrid .pcard > div:last-child > p { display:none; }
+            #productGrid .pcard h3 { font-size:.92rem; line-height:1.3; margin:0; flex:1; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.4rem; }
+            #productGrid .pcard > div:last-child > div { flex-direction:column; align-items:stretch; padding-top:.4rem; gap:.5rem; border-top:0; }
+            #productGrid .pcard > div:last-child > div > div > span { font-size:1.15rem; }
+            #productGrid .pcard > div:last-child > div > div > span.line-through { font-size:.75rem; }
+            #productGrid .order-btn { justify-content:center; padding:.7rem .5rem; font-size:.82rem; }
+            #productGrid .pcard > div:first-child > span { font-size:.66rem; padding:.2rem .55rem; top:.5rem; left:.5rem; }
+            #productGrid .pcard > div:first-child > span.bottom-3 { top:auto; }
+            #productGrid .discount-bubble { width:2.9rem; height:2.9rem; top:.4rem; right:.4rem; }
+            #productGrid .discount-bubble span:first-child { font-size:.9rem; }
+            #productGrid .discount-bubble span:last-child { font-size:.45rem; }
+            #openModelsBtn { margin-top:1rem; padding:.9rem 1rem; }
+
+            /* Buket tasarla */
+            #buket-tasarla .mb-12 { margin-bottom:1.1rem; }
+            #buket-tasarla .mb-12 p { margin-top:.5rem; font-size:.88rem; }
+            #buket-tasarla > div > .grid { gap:.7rem; }
+            .bk-preview { padding:.8rem; border-radius:1.25rem; box-shadow:none; }
+            .bk-preview > div:first-child { margin-bottom:.5rem; }
+            .bk-preview > div:nth-child(2) { aspect-ratio:auto; height:14.5rem; max-width:none; }
+            .bk-summary { margin-top:.5rem; padding:0; border:0; background:none; }
+            .bk-summary > div { display:none; }
+            .bk-summary > p { margin:0; }
+            .bk-tabs { padding:.35rem; }
+            .bk-tabs button { flex-direction:column; gap:.25rem; padding:.5rem .1rem; font-size:.68rem; line-height:1.15; }
+            .bk-panel { padding:1rem .9rem; }
+            #builderFlowersGrid { grid-template-columns:1fr; }
+            #builderFlowersGrid > .border-sage:nth-child(n+7) { display:none; }
+            .bk-foot { padding:.75rem .9rem; }
+            .bk-btn { padding:.8rem 1.1rem; }
+            .bk-foot:has(#bkOrder:not([hidden])) .bk-total { display:none; }
+            #bkOrder { flex:1; }
+            .dlv-input { font-size:16px; } /* iPhone'da dokununca sayfa yakınlaşmasın */
+            #customBouquetNote { font-size:16px; }
+
+            /* Avantajlar ve sipariş adımları: simge solda, metin sağda */
+            #avantajlar .mb-12, #siparis .mb-14 { margin-bottom:1.1rem; }
+            #avantajlar .grid, #siparis ol { gap:.6rem; }
+            #avantajlar .grid > div, #siparis li { display:grid; grid-template-columns:2.75rem 1fr; column-gap:.85rem; padding:.9rem; border-radius:1.1rem; box-shadow:none; }
+            #avantajlar .grid > div > div, #siparis li > span { grid-row:1 / span 2; margin:0; width:2.75rem; height:2.75rem; align-self:start; }
+            #avantajlar h3, #siparis h3 { font-size:.98rem; margin-bottom:.15rem; }
+            #avantajlar .grid p, #siparis li p { font-size:.82rem; line-height:1.5; }
+
+            /* Kurumsal, hikâye, SSS */
+            #kurumsal .p-8 { padding:1.4rem; }
+            #kurumsal ul { margin-bottom:1.25rem; }
+            #kurumsal .min-h-64 { min-height:11rem; }
+            #hakkimizda .grid { gap:1rem; }
+            #hakkimizda .grid > .grid:first-child { gap:.6rem; }
+            #hakkimizda .grid > .grid:first-child .pt-8 { padding-top:0; }
+            #hakkimizda .grid > .grid:first-child .p-5 { display:none; }
+            #hakkimizda .grid > .grid:first-child img { height:10.5rem; }
+            #hakkimizda .grid > .grid:first-child .rounded-3xl { margin-top:0; box-shadow:none; border-radius:1.1rem; }
+            #hakkimizda .space-y-6 > * + * { margin-top:.85rem; }
+            #hakkimizda .space-y-6 > p { font-size:.93rem; }
+            #sss > div { gap:1.25rem; }
+            #sss summary { padding:.95rem 1.1rem; font-size:.93rem; }
+            #iletisim { padding-top:2.25rem; padding-bottom:1.5rem; }
+            #iletisim .grid { gap:1.6rem; padding-bottom:1.6rem; }
+            #iletisim .grid > div:nth-child(2) ul { display:grid; grid-template-columns:1fr 1fr; column-gap:1rem; }
+            #iletisim .grid > div:nth-child(2) li { margin-top:.25rem; }
+        }
     </style>
 </head>
 <body class="bg-cream text-ink antialiased selection:bg-blush selection:text-ink pb-20 md:pb-0" id="top">
     <a href="#koleksiyon" class="skip-link">Ürünlere geç</a>
 
     <!-- Üst bilgi çubuğu -->
-    <div class="bg-forest text-cream text-xs py-2 px-4">
+    <div class="topstrip bg-forest text-cream text-xs py-2 px-4">
         <div class="max-w-7xl mx-auto flex items-center justify-center md:justify-between gap-3">
             <p class="flex items-center gap-2 font-medium tracking-wide text-center">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-peach shrink-0"></i>
@@ -228,7 +497,7 @@
                     <input id="searchInput" type="search" placeholder="Çiçek ara..." class="bg-transparent text-sm placeholder-forestLight/70 focus:outline-none w-32">
                 </label>
 
-                <a href="https://wa.me/905523875272?text=Merhaba%20Ebru%20%C3%87i%C3%A7ek%C3%A7ilik%2C%20sipari%C5%9F%20vermek%20istiyorum." target="_blank" rel="noopener" aria-label="Sipariş Ver (WhatsApp)" class="inline-flex items-center justify-center gap-2 bg-forest text-cream hover:bg-forestDeep w-11 h-11 min-[390px]:w-auto min-[390px]:h-auto min-[390px]:px-4 sm:px-5 min-[390px]:py-2.5 rounded-full text-sm font-semibold transition shadow-sm active:scale-95 whitespace-nowrap">
+                <a href="https://wa.me/905523875272?text=Merhaba%20Ebru%20%C3%87i%C3%A7ek%C3%A7ilik%2C%20sipari%C5%9F%20vermek%20istiyorum." target="_blank" rel="noopener" aria-label="Sipariş Ver (WhatsApp)" class="head-order inline-flex items-center justify-center gap-2 bg-forest text-cream hover:bg-forestDeep w-11 h-11 min-[390px]:w-auto min-[390px]:h-auto min-[390px]:px-4 sm:px-5 min-[390px]:py-2.5 rounded-full text-sm font-semibold transition shadow-sm active:scale-95 whitespace-nowrap">
                     <i data-lucide="message-circle" class="w-4 h-4 text-blush"></i>
                     <span class="hidden min-[390px]:inline">Sipariş Ver</span>
                 </a>
@@ -259,21 +528,19 @@
 
     <main>
     <!-- 2. Hero (zemin: krem) -->
-    <section class="relative overflow-hidden bg-cream pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-28">
+    <section class="relative overflow-hidden bg-cream pb-16 sm:pb-20 lg:pt-20 lg:pb-28">
         <div class="absolute -top-32 -right-32 w-[34rem] h-[34rem] rounded-full bg-sageLight pointer-events-none"></div>
         <div class="absolute bottom-0 -left-24 w-72 h-72 rounded-full bg-sage/25 blur-3xl pointer-events-none"></div>
 
-        <!-- Arka plan videosu: hero'nun sol alanında; kenarları CSS maskesiyle arka plana yedirilir (sert kenar/kutu yok).
-             Mobilde (≤767px) dikey kırpılmış küçük sürüm, masaüstünde yatay sürüm yüklenir. -->
-        <div id="heroVideoLayer" class="hero-video-mask absolute left-0 top-0 w-full h-[64%] lg:h-full lg:w-[66%] pointer-events-none">
+        <!-- Hero videosu (yerel dosyalar, video/). Mobilde (≤767px) ortadan kırpılmış sürüm, üstünde yatay sürüm yüklenir. -->
+        <div id="heroVideoLayer" class="relative w-full aspect-[5/4] md:aspect-video mb-9 lg:mb-0 lg:absolute lg:inset-x-0 lg:top-0 lg:aspect-auto lg:h-[max(56.25vw,740px)] pointer-events-none">
             <video id="heroVideo" class="absolute inset-0 w-full h-full object-cover" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"
-                   poster="https://res.cloudinary.com/tyrtartu/video/upload/so_0,c_limit,w_900,q_auto,f_jpg/v1792401060/Ebru_cicek.jpg"
-                   data-src="https://res.cloudinary.com/tyrtartu/video/upload/v1792401060/Ebru_cicek.mp4"
-                   data-src-mobile="https://res.cloudinary.com/tyrtartu/video/upload/c_limit,w_540,q_auto:low,vc_h264:baseline/v1792401060/Ebru_cicek.mp4"
-                   data-src-desktop="https://res.cloudinary.com/tyrtartu/video/upload/c_limit,w_1000,q_auto:eco,vc_h264:baseline/v1792401060/Ebru_cicek.mp4"></video>
+                   data-src="https://res.cloudinary.com/tyrtartu/video/upload/ac_none/v1792401060/Ebru_cicek.mp4"
+                   data-src-mobile="video/hero-mobile.mp4"
+                   data-src-desktop="video/hero-desktop.mp4"></video>
             <div class="hero-tint absolute inset-0"></div>
+            <button type="button" id="heroVideoToggle" hidden aria-label="Arka plan videosunu duraklat" aria-pressed="false" class="pointer-events-auto absolute bottom-4 right-4 z-20 w-11 h-11 rounded-full bg-white/90 border border-sage shadow-sm text-forest text-sm flex items-center justify-center hover:bg-white transition">⏸</button>
         </div>
-        <button type="button" id="heroVideoToggle" hidden aria-label="Arka plan videosunu duraklat" aria-pressed="false" class="absolute bottom-4 right-4 z-20 w-11 h-11 rounded-full bg-white/90 border border-sage shadow-sm text-forest text-sm flex items-center justify-center hover:bg-white transition">⏸</button>
         <script>
         // Hero videosu: 'load' olayini ve 300 ms beklemeden, parse edilir edilmez baslar.
         // Hafif surum 3,5 sn icinde oynamazsa (Cloudinary ilk donusumu hazirlarken) orijinal dosyaya gecer.
@@ -284,8 +551,9 @@
             // Not: 'azaltılmış hareket' ayarı artık videoyu kapatmıyor (sessiz, dekoratif, yavaş görüntü); duraklatma düğmesi her zaman görünür.
             // Yalnızca veri tasarrufu modunda poster gösterilir.
             if (c.saveData) { layer.classList.add('is-off'); if (tg) tg.hidden = true; return; }
-            var mobile = window.matchMedia && matchMedia('(max-width: 767px)').matches;
-            var urls = [mobile ? v.dataset.srcMobile : v.dataset.srcDesktop, v.dataset.src].filter(Boolean);
+            var mq = matchMedia('(max-width: 767px)');
+            function pick() { return [mq.matches ? v.dataset.srcMobile : v.dataset.srcDesktop, v.dataset.src].filter(Boolean); }
+            var urls = pick();
             var idx = 0, userPaused = false, timer = null, lastBuf = -1, ticks = 0, gaveUp = false;
             v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true;
             function tryPlay() { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
@@ -326,24 +594,25 @@
                 if (v.paused) { userPaused = false; tryPlay(); tg.textContent = '⏸'; tg.setAttribute('aria-label', 'Arka plan videosunu duraklat'); tg.setAttribute('aria-pressed', 'false'); }
                 else { userPaused = true; v.pause(); tg.textContent = '▶'; tg.setAttribute('aria-label', 'Arka plan videosunu oynat'); tg.setAttribute('aria-pressed', 'true'); }
             });
+            // Ekran telefon <-> bilgisayar genişliğine geçerse doğru kadrajlı videoya geç
+            if (mq.addEventListener) mq.addEventListener('change', function () { urls = pick(); idx = 0; gaveUp = false; load(); if (userPaused) v.pause(); });
             load();
         })();
         </script>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-                <div class="lg:col-span-7 text-center lg:text-left">
-                    <span class="eyebrow justify-center lg:justify-start">İstanbul · Butik Çiçek Atölyesi</span>
+            <div class="hero-grid grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
+                <div class="hero-text lg:col-span-7 text-center lg:text-left lg:text-cream">
                     <h1 class="mt-5 text-[2.5rem] sm:text-6xl lg:text-7xl font-semibold leading-[1.06]">
                         En Zarif Duyguların <br class="hidden sm:inline">
-                        <span class="italic font-normal text-rose">Pastel Hali</span>
+                        <span class="italic font-normal text-rose lg:text-blush">Pastel Hali</span>
                     </h1>
-                    <p class="mt-6 text-base sm:text-lg text-forestLight max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                    <p class="mt-6 text-base sm:text-lg text-forestLight lg:text-cream max-w-xl mx-auto lg:mx-0 leading-relaxed">
                         Ebru Çiçekçilik atölyesinde her sabah seçilen taze çiçekler, doğal pastel sargılar ve sanatsal dokunuşlarla sevdikleriniz için unutulmaz birer hikâyeye dönüşüyor.
                     </p>
 
-                    <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
-                        <a href="#koleksiyon" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-forest text-cream hover:bg-forestDeep font-semibold shadow-soft transition hover:-translate-y-0.5">
+                    <div class="hero-cta mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                        <a href="#koleksiyon" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-forest text-cream hover:bg-forestDeep font-semibold shadow-soft lg:ring-1 lg:ring-cream/40 transition hover:-translate-y-0.5">
                             Koleksiyonu Keşfet <i data-lucide="arrow-right" class="w-4 h-4 text-blush"></i>
                         </a>
                         <a href="#buket-tasarla" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-white hover:bg-sageLight text-ink font-semibold border border-sage shadow-sm transition hover:-translate-y-0.5">
@@ -351,24 +620,24 @@
                         </a>
                     </div>
 
-                    <dl class="mt-10 pt-6 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 border-t border-sage text-left">
+                    <dl class="hero-stats mt-10 pt-6 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 border-t border-sage lg:border-cream/40 text-left">
                         <div>
                             <dt class="font-serif text-xl sm:text-2xl font-semibold">Günlük</dt>
-                            <dd class="text-xs text-forestLight mt-0.5">Taze kesim çiçek</dd>
+                            <dd class="text-xs text-forestLight lg:text-cream/90 mt-0.5">Taze kesim çiçek</dd>
                         </div>
                         <div>
                             <dt class="font-serif text-xl sm:text-2xl font-semibold">6 saat</dt>
-                            <dd class="text-xs text-forestLight mt-0.5">Seçili bölgelerde azami teslimat</dd>
+                            <dd class="text-xs text-forestLight lg:text-cream/90 mt-0.5">Seçili bölgelerde azami teslimat</dd>
                         </div>
                         <div>
                             <dt class="font-serif text-xl sm:text-2xl font-semibold">Fotoğraflı</dt>
-                            <dd class="text-xs text-forestLight mt-0.5">Onay sonrası yola çıkar</dd>
+                            <dd class="text-xs text-forestLight lg:text-cream/90 mt-0.5">Onay sonrası yola çıkar</dd>
                         </div>
                     </dl>
                 </div>
 
                 <div class="lg:col-span-5">
-                    <div class="relative mx-auto max-w-[22rem] sm:max-w-sm lg:max-w-md">
+                    <div class="hero-day relative mx-auto max-w-[22rem] sm:max-w-sm lg:max-w-md">
                         <div class="rounded-t-[11rem] rounded-b-3xl bg-white p-3 shadow-soft-lg border border-sage/70 relative">
                             <div class="relative rounded-t-[10rem] rounded-b-2xl overflow-hidden bg-cream aspect-[4/5]">
                                 <img id="heroImg" src="image/siyah-vazoda-pembe-gul-ve-pembe-beyaz-papatyalar-vbt1609-f6de637a-1726-4e61-9deb-5b4ca50a20e2.webp"
@@ -478,8 +747,8 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <!-- Önizleme -->
-                <div class="lg:col-span-5 lg:sticky lg:top-28">
-                    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-sage shadow-soft-lg">
+                <div class="lg:col-span-5">
+                    <div class="bk-preview bg-white rounded-3xl p-6 sm:p-7 border border-sage shadow-soft-lg">
                         <div class="flex items-center justify-between mb-4">
                             <span class="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-sageLight text-forest">Tasarım Önizlemesi</span>
                             <button type="button" onclick="resetCustomBouquet()" class="text-xs text-forestLight hover:text-rose underline inline-flex items-center gap-1 py-1.5 px-1">
@@ -494,7 +763,7 @@
                             </div>
                         </div>
 
-                        <div class="mt-5 bg-cream rounded-2xl p-5 border border-sage/70 space-y-3">
+                        <div class="bk-summary mt-5 bg-cream rounded-2xl p-5 border border-sage/70 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1.5 sm:gap-3">
                                 <span class="text-xs text-forestLight font-medium shrink-0">Seçilen Çiçekler</span>
                                 <span id="previewFlowersList" class="text-xs font-semibold sm:text-right leading-relaxed"></span>
@@ -517,11 +786,18 @@
                     </div>
                 </div>
 
-                <!-- Seçenekler -->
-                <div class="lg:col-span-7 space-y-6">
-                    <div id="cicek-turleri" style="scroll-margin-top:96px" class="bg-white rounded-3xl p-6 sm:p-8 border border-sage shadow-soft">
+                <!-- Seçenekler: tek panel, 5 sekme (aynı anda yalnızca bir adım görünür) -->
+                <div class="lg:col-span-7">
+                    <div id="cicek-turleri" class="bk" style="scroll-margin-top:96px">
+                        <div class="bk-tabs" role="tablist" aria-label="Buket adımları">
+                            <button type="button" role="tab" id="bkTab0" data-bktab="0" aria-selected="true"><span class="bk-no">1</span><span>Çiçek</span></button>
+                            <button type="button" role="tab" id="bkTab1" data-bktab="1" aria-selected="false" tabindex="-1"><span class="bk-no">2</span><span>Boyut ve Kâğıt</span></button>
+                            <button type="button" role="tab" id="bkTab2" data-bktab="2" aria-selected="false" tabindex="-1"><span class="bk-no">3</span><span>Ekstra</span></button>
+                            <button type="button" role="tab" id="bkTab3" data-bktab="3" aria-selected="false" tabindex="-1"><span class="bk-no">4</span><span>Not</span></button>
+                            <button type="button" role="tab" id="bkTab4" data-bktab="4" aria-selected="false" tabindex="-1"><span class="bk-no">5</span><span>Teslimat</span></button>
+                        </div>
+                        <div class="bk-panel" data-bk="0" role="tabpanel" aria-labelledby="bkTab0">
                         <div class="flex items-center gap-3 mb-6">
-                            <span class="w-9 h-9 rounded-full bg-forest text-cream font-bold text-sm flex items-center justify-center shrink-0">1</span>
                             <div>
                                 <h3 class="text-xl sm:text-2xl font-semibold">Çiçek Türleri ve Adedi</h3>
                                 <p class="text-sm text-forestLight mt-0.5">Dilediğiniz çiçeği dilediğiniz adette ekleyin. Sayıyı yazarak da girebilirsiniz.</p>
@@ -541,44 +817,35 @@
                             </span>
                             <i data-lucide="arrow-right" class="w-5 h-5 shrink-0 transition group-hover:translate-x-1"></i>
                         </button>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sage shadow-soft">
+                        </div>
+                        <div class="bk-panel" data-bk="1" role="tabpanel" aria-labelledby="bkTab1" hidden>
                         <div class="flex items-center gap-3 mb-6">
-                            <span class="w-9 h-9 rounded-full bg-forest text-cream font-bold text-sm flex items-center justify-center shrink-0">2</span>
                             <div>
                                 <h3 class="text-xl sm:text-2xl font-semibold">Buket Boyutu</h3>
                                 <p class="text-sm text-forestLight mt-0.5">Boyut, buketteki toplam dal sayısıdır. Seçtiğinizde mevcut çiçek karışımınız bu adede göre ölçeklenir; sonra dilediğiniz gibi değiştirebilirsiniz.</p>
                             </div>
                         </div>
                         <div id="sizeOptions" class="grid grid-cols-3 gap-3"></div>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sage shadow-soft">
+                        <div class="bk-gap"></div>
                         <div class="flex items-center gap-3 mb-6">
-                            <span class="w-9 h-9 rounded-full bg-forest text-cream font-bold text-sm flex items-center justify-center shrink-0">3</span>
                             <div>
                                 <h3 class="text-xl sm:text-2xl font-semibold">Pastel Buket Kağıdı</h3>
                                 <p class="text-sm text-forestLight mt-0.5">Çiçeklerinizin zarafetini tamamlayacak ambalaj rengini seçin.</p>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="wrapColorOptions"></div>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sage shadow-soft">
+                        </div>
+                        <div class="bk-panel" data-bk="2" role="tabpanel" aria-labelledby="bkTab2" hidden>
                         <div class="flex items-center gap-3 mb-6">
-                            <span class="w-9 h-9 rounded-full bg-forest text-cream font-bold text-sm flex items-center justify-center shrink-0">4</span>
                             <div>
                                 <h3 class="text-xl sm:text-2xl font-semibold">Hediye Ekstraları</h3>
                                 <p class="text-sm text-forestLight mt-0.5">Buketinizi daha özel kılacak ürünler (isteğe bağlı).</p>
                             </div>
                         </div>
                         <div id="builderExtrasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 items-start"></div>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sage shadow-soft">
+                        </div>
+                        <div class="bk-panel" data-bk="3" role="tabpanel" aria-labelledby="bkTab3" hidden>
                         <div class="flex items-center gap-3 mb-6">
-                            <span class="w-9 h-9 rounded-full bg-forest text-cream font-bold text-sm flex items-center justify-center shrink-0">5</span>
                             <div>
                                 <h3 class="text-xl sm:text-2xl font-semibold">Özel Kart Notunuz</h3>
                                 <p class="text-sm text-forestLight mt-0.5">Buketinize eklenecek mesajınız (ücretsiz).</p>
@@ -596,9 +863,9 @@
                         <textarea id="customBouquetNote" rows="3" maxlength="220" placeholder="Sevdiklerinize iletmek istediğiniz notu buraya yazın..." class="w-full rounded-2xl bg-cream border border-sage p-4 text-sm placeholder-forestLight/60 focus:outline-none focus:ring-2 focus:ring-sageDark"></textarea>
                         <p class="text-right text-[11px] text-forestLight mt-1"><span id="noteCounter">0</span>/220</p>
 
-                        <div id="teslimat-bilgileri" class="mt-8 pt-6 border-t border-sage" style="scroll-margin-top:96px">
+                        </div>
+                        <div id="teslimat-bilgileri" class="bk-panel" data-bk="4" role="tabpanel" aria-labelledby="bkTab4" hidden>
                             <div class="flex items-center gap-3 mb-5">
-                                <span class="w-9 h-9 rounded-full bg-forest text-cream font-bold text-sm flex items-center justify-center shrink-0">6</span>
                                 <div>
                                     <h3 class="text-xl sm:text-2xl font-semibold">Teslimat Bilgileri</h3>
                                     <p class="text-sm text-forestLight mt-0.5">Buketin ulaşacağı kişi ve adres. Bilgiler sipariş mesajına otomatik eklenir.</p>
@@ -648,15 +915,14 @@
                             <p id="dlvError" class="hidden mt-4 px-4 py-3 rounded-2xl bg-blush/60 border border-blushDark text-sm font-medium" role="alert"></p>
                         </div>
 
-                        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-5 pt-6 border-t border-sage">
-                            <div class="text-center sm:text-left">
-                                <span class="text-sm text-forestLight block mb-1">Özel Tasarım Buket Fiyatı</span>
-                                <span id="customBouquetBottomPrice" class="font-serif text-3xl sm:text-4xl font-bold text-forest">₺0</span>
+                        <div class="bk-foot">
+                            <div class="bk-total">
+                                <span>Buket fiyatı</span>
+                                <strong id="customBouquetBottomPrice">₺0</strong>
                             </div>
-                            <button type="button" onclick="sendCustomBouquetWhatsApp()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-forest hover:bg-forestDeep text-cream font-semibold shadow-soft inline-flex items-center justify-center gap-2.5 transition active:scale-95">
-                                <i data-lucide="message-circle" class="w-5 h-5 text-blush"></i>
-                                <span>WhatsApp'tan Sipariş Ver</span>
-                            </button>
+                            <button type="button" id="bkPrev" class="bk-btn is-ghost">Geri</button>
+                            <button type="button" id="bkNext" class="bk-btn">Devam</button>
+                            <button type="button" id="bkOrder" class="bk-btn" hidden onclick="sendCustomBouquetWhatsApp()"><i data-lucide="message-circle" class="w-4 h-4 text-blush"></i> WhatsApp'tan Sipariş Ver</button>
                         </div>
                     </div>
                 </div>
@@ -1006,8 +1272,11 @@
     </footer>
 
     <!-- Mobil sabit sipariş çubuğu -->
-    <div class="md:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-sage px-4 py-3">
-        <a href="https://wa.me/905523875272?text=Merhaba%20Ebru%20%C3%87i%C3%A7ek%C3%A7ilik%2C%20sipari%C5%9F%20vermek%20istiyorum." target="_blank" rel="noopener" class="flex items-center justify-center gap-2.5 w-full py-3 rounded-full bg-forest text-cream font-semibold text-sm active:scale-95 transition">
+    <div id="mobileBar" class="md:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-sage px-4 py-3">
+        <button type="button" id="mobileBarBouquet" onclick="sendCustomBouquetWhatsApp()" class="hidden items-center justify-between gap-3 w-full py-3 px-5 rounded-full bg-forest text-cream font-semibold text-sm active:scale-95 transition">
+            <span>Bu buketi sipariş ver</span><span id="mobileBarPrice" class="font-serif text-lg leading-none"></span>
+        </button>
+        <a id="mobileBarGeneral" href="https://wa.me/905523875272?text=Merhaba%20Ebru%20%C3%87i%C3%A7ek%C3%A7ilik%2C%20sipari%C5%9F%20vermek%20istiyorum." target="_blank" rel="noopener" class="flex items-center justify-center gap-2.5 w-full py-3 rounded-full bg-forest text-cream font-semibold text-sm active:scale-95 transition">
             <i data-lucide="message-circle" class="w-5 h-5 text-blush"></i> WhatsApp ile Sipariş Ver
         </a>
     </div>
@@ -1122,8 +1391,14 @@
                 <button type="button" data-lb="close" aria-label="Kapat" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
         </div>
-        <div id="lbStage" class="absolute inset-x-0 top-16 bottom-40 flex items-center justify-center px-3 sm:px-20 select-none" style="touch-action:pan-y">
-            <img id="lbImg" alt="" decoding="async" class="max-w-full max-h-full object-contain rounded-2xl shadow-soft-lg transition-opacity duration-200">
+        <div id="lbStage" class="absolute inset-x-0 top-16 bottom-40 flex items-center justify-center px-3 sm:px-20 select-none overflow-hidden" style="touch-action:none">
+            <img id="lbImg" alt="" decoding="async" draggable="false" class="max-w-full max-h-full object-contain rounded-2xl shadow-soft-lg">
+            <p id="lbHint" aria-hidden="true"><span class="lb-touch">İki parmakla açın ya da çift dokunun</span><span class="lb-mouse">Yakınlaştırmak için tekerleği çevirin ya da çift tıklayın</span></p>
+        </div>
+        <div id="lbZoom" role="group" aria-label="Yakınlaştırma">
+            <button type="button" data-lb="zoomout" aria-label="Uzaklaştır">−</button>
+            <button type="button" data-lb="zoomreset" id="lbZoomPct" aria-label="Normal boyuta dön">100%</button>
+            <button type="button" data-lb="zoomin" aria-label="Yakınlaştır">+</button>
         </div>
         <button type="button" data-lb="prev" aria-label="Önceki fotoğraf" class="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
         <button type="button" data-lb="next" aria-label="Sonraki fotoğraf" class="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i data-lucide="arrow-right" class="w-5 h-5"></i></button>
@@ -1560,7 +1835,7 @@
 
         function productCardHtml(p) {
             const disc = discountPct(p), pics = productPhotos(p);
-            return '<article class="group bg-white rounded-3xl border border-sage/70 overflow-hidden shadow-soft hover:shadow-soft-lg flex flex-col">' +
+            return '<article class="pcard group bg-white rounded-3xl border border-sage/70 overflow-hidden shadow-soft hover:shadow-soft-lg flex flex-col">' +
                 '<div class="relative aspect-[4/5] overflow-hidden bg-cream">' +
                     '<button type="button" data-gallery="' + esc(p.id) + '" class="pcard-media absolute inset-0 w-full h-full block cursor-zoom-in" aria-label="' + esc(p.name) + ' fotoğraflarını büyüt">' +
                     '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" data-fallback="' + esc(p.fallbackImage || '') + '" data-name="' + esc(p.name.slice(0, 26)) + '" loading="lazy" decoding="async" width="480" height="600" class="w-full h-full object-cover object-top">' +
@@ -1581,7 +1856,7 @@
                             '<span class="font-serif font-bold ' + (Number(effPrice(p)) > 0 ? 'text-xl sm:text-2xl ' : 'text-base ') + (disc ? 'text-rose' : 'text-forest') + '">' + priceOrAsk(p) + '</span>' + (disc ? saleTimerHtml(p) : '') +
                         '</div>' +
                         '<button type="button" data-order="' + esc(p.id) + '" class="order-btn px-4 py-3 rounded-full bg-forest hover:bg-forestDeep text-cream text-xs font-semibold transition inline-flex items-center gap-1.5 active:scale-95 shrink-0">' +
-                            '<i data-lucide="message-circle" class="w-4 h-4 text-blush"></i><span>WhatsApp Sipariş</span>' +
+                            '<i data-lucide="message-circle" class="w-4 h-4 text-blush"></i><span><span class="hidden md:inline">WhatsApp </span>Sipariş</span>' +
                         '</button>' +
                     '</div>' +
                 '</div>' +
@@ -1611,7 +1886,29 @@
             if (window.lucide) lucide.createIcons();
             el.querySelector('[data-lb="close"]').focus({ preventScroll: true });
         }
+        // ---- Yakınlaştırma: iki parmak, çift dokunma/tıklama, tekerlek, düğmeler; yakınken sürükleyerek gezme
+        const LB_MAX = 4, zm = { s: 1, x: 0, y: 0 };
+        function lbApply() {
+            const img = document.getElementById('lbImg'), st = document.getElementById('lbStage');
+            const mx = Math.max(0, (img.offsetWidth * zm.s - st.clientWidth) / 2), my = Math.max(0, (img.offsetHeight * zm.s - st.clientHeight) / 2);
+            zm.x = Math.min(mx, Math.max(-mx, zm.x)); zm.y = Math.min(my, Math.max(-my, zm.y));
+            img.style.transform = zm.s === 1 ? '' : 'translate(' + zm.x + 'px,' + zm.y + 'px) scale(' + zm.s + ')';
+            document.getElementById('lightbox').classList.toggle('is-zoomed', zm.s > 1);
+            document.getElementById('lbZoomPct').textContent = Math.round(zm.s * 100) + '%';
+            document.querySelector('[data-lb="zoomout"]').disabled = zm.s <= 1;
+            document.querySelector('[data-lb="zoomin"]').disabled = zm.s >= LB_MAX;
+        }
+        // cx, cy: ekrandaki nokta; o nokta yakınlaşırken yerinde kalır
+        function lbZoomTo(s, cx, cy) {
+            const b = document.getElementById('lbStage').getBoundingClientRect();
+            const px = cx == null ? 0 : cx - b.left - b.width / 2, py = cy == null ? 0 : cy - b.top - b.height / 2;
+            s = Math.min(LB_MAX, Math.max(1, s)); if (s < 1.03) s = 1;
+            zm.x = px - (px - zm.x) * s / zm.s; zm.y = py - (py - zm.y) * s / zm.s; zm.s = s;
+            lbApply();
+        }
+        function lbZoomReset() { zm.s = 1; zm.x = zm.y = 0; lbApply(); }
         function lbShow(i) {
+            lbZoomReset();
             const n = lb.pics.length;
             lb.i = (i + n) % n;
             const img = document.getElementById('lbImg');
@@ -2554,6 +2851,7 @@
             el.classList.remove('hidden');
             if (field) {
                 const f = dv$(field);
+                if (window.openBuilderStep) window.openBuilderStep(f);
                 f.classList.add('ring-2', 'ring-rose');
                 f.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 f.focus({ preventScroll: true });
@@ -2770,21 +3068,60 @@
             const lbEl = document.getElementById('lightbox');
             lbEl.addEventListener('click', e => {
                 const t = e.target.closest('[data-lb],[data-lbi]');
-                if (!t) { if (e.target === lbEl || e.target.id === 'lbStage') closeGallery(); return; }
+                if (!t) { if (!lb.moved && zm.s === 1 && (e.target === lbEl || e.target.id === 'lbStage')) closeGallery(); return; }
                 if (t.dataset.lbi != null) return lbShow(Number(t.dataset.lbi));
                 const a = t.dataset.lb;
                 if (a === 'close') closeGallery();
                 else if (a === 'prev') lbShow(lb.i - 1);
                 else if (a === 'next') lbShow(lb.i + 1);
+                else if (a === 'zoomin') lbZoomTo(zm.s + .5);
+                else if (a === 'zoomout') lbZoomTo(zm.s - .5);
+                else if (a === 'zoomreset') lbZoomReset();
                 else if (a === 'order') { const id = lb.p.id; closeGallery(); orderProductViaWhatsApp(id); }
             });
             const stage = document.getElementById('lbStage');
-            stage.addEventListener('pointerdown', e => { lb.x0 = e.clientX; });
-            stage.addEventListener('pointerup', e => {
-                if (lb.x0 == null) return;
-                const dx = e.clientX - lb.x0; lb.x0 = null;
-                if (Math.abs(dx) > 45 && lb.pics.length > 1) lbShow(lb.i + (dx < 0 ? 1 : -1));
+            const pts = new Map();
+            let pinch = null, tapT = 0, tapX = 0, tapY = 0, sx = 0, sy = 0, multi = false;
+            const twoPts = () => { const [p, q] = [...pts.values()]; return { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; };
+            stage.addEventListener('pointerdown', e => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pts.size === 1) { sx = e.clientX; sy = e.clientY; lb.moved = false; multi = false; }
+                else if (pts.size === 2) { multi = lb.moved = true; pinch = twoPts(); lbEl.classList.add('is-moving'); }
             });
+            window.addEventListener('pointermove', e => {
+                const p = pts.get(e.pointerId);
+                if (!p) return;
+                const dx = e.clientX - p.x, dy = e.clientY - p.y;
+                p.x = e.clientX; p.y = e.clientY;
+                if (pts.size === 2 && pinch) {
+                    const n = twoPts();
+                    zm.x += n.x - pinch.x; zm.y += n.y - pinch.y;
+                    lbZoomTo(zm.s * n.d / pinch.d, n.x, n.y);
+                    pinch = n;
+                } else if (pts.size === 1) {
+                    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 6) lb.moved = true;
+                    if (zm.s > 1 && lb.moved) { lbEl.classList.add('is-moving'); zm.x += dx; zm.y += dy; lbApply(); }
+                }
+            });
+            const endPointer = e => {
+                if (!pts.delete(e.pointerId)) return;
+                if (pts.size < 2) pinch = null;
+                if (pts.size) return;
+                lbEl.classList.remove('is-moving');
+                if (e.type === 'pointercancel' || multi) return;
+                const dx = e.clientX - sx;
+                if (lb.moved) { if (zm.s === 1 && Math.abs(dx) > 45 && lb.pics.length > 1) lbShow(lb.i + (dx < 0 ? 1 : -1)); return; }
+                if (e.target.id !== 'lbImg') return;
+                if (e.timeStamp - tapT < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) { tapT = 0; if (zm.s > 1) lbZoomReset(); else lbZoomTo(2.5, e.clientX, e.clientY); }
+                else { tapT = e.timeStamp; tapX = e.clientX; tapY = e.clientY; }
+            };
+            window.addEventListener('pointerup', endPointer);
+            window.addEventListener('pointercancel', endPointer);
+            stage.addEventListener('wheel', e => { e.preventDefault(); lbZoomTo(zm.s * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .004), e.clientX, e.clientY); }, { passive: false });
+            window.addEventListener('resize', () => { if (!lbEl.classList.contains('hidden')) lbApply(); });
+            // Günün Çiçeği fotoğrafı da büyütülebilir
+            document.getElementById('heroImg').addEventListener('click', () => { const f = heroFeat(); if (f) openGallery(f.p.id); });
 
             // Tüm Çiçekler paneli
             document.getElementById('openAllFlowersBtn').addEventListener('click', openAllFlowers);
@@ -2809,6 +3146,9 @@
                     if (e.key === 'Escape') closeGallery();
                     else if (e.key === 'ArrowLeft') lbShow(lb.i - 1);
                     else if (e.key === 'ArrowRight') lbShow(lb.i + 1);
+                    else if (e.key === '+' || e.key === '=') lbZoomTo(zm.s + .5);
+                    else if (e.key === '-') lbZoomTo(zm.s - .5);
+                    else if (e.key === '0') lbZoomReset();
                     else if (e.key === 'Tab') { e.preventDefault(); lbEl.querySelector('[data-lb="close"]').focus(); }
                     return;
                 }
@@ -2895,6 +3235,45 @@
 <script>
 /* Navbar "Buket Tasarla" → buket tasarlayıcının Çiçek Türleri ve Adedi kısmına yumuşakça kaydırır */
 (function(){var b=document.querySelector('.nav-buket'),s=document.getElementById('cicek-turleri');if(!b||!s)return;b.addEventListener('click',function(e){e.preventDefault();s.scrollIntoView({behavior:'smooth',block:'start'});try{history.replaceState(null,'','#cicek-turleri');}catch(_){}});})();
+</script>
+<script>
+/* Buket tasarlayıcı sekmeleri; telefonda alt çubuk buket bölümünde seçilen buketin fiyatını gösterir. */
+(function () {
+    var root = document.getElementById('buket-tasarla'), box = document.getElementById('cicek-turleri');
+    if (!root || !box) return;
+    var tabs = [].slice.call(box.querySelectorAll('[data-bktab]')), panels = [].slice.call(box.querySelectorAll('.bk-panel'));
+    var prev = document.getElementById('bkPrev'), next = document.getElementById('bkNext'), order = document.getElementById('bkOrder'), cur = 0;
+    function go(n, keep) {
+        cur = Math.max(0, Math.min(panels.length - 1, n));
+        tabs.forEach(function (t, i) {
+            t.setAttribute('aria-selected', i === cur ? 'true' : 'false'); t.tabIndex = i === cur ? 0 : -1;
+            if (i < cur) t.classList.add('is-done');
+        });
+        panels.forEach(function (p, i) { p.hidden = i !== cur; });
+        prev.hidden = cur === 0; next.hidden = cur === panels.length - 1; order.hidden = cur !== panels.length - 1;
+        // Uzun bir adımdan geçince panelin başı ekran dışında kalmasın
+        if (!keep && box.getBoundingClientRect().top < 70) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    tabs.forEach(function (t, i) { t.addEventListener('click', function () { go(i); }); });
+    box.querySelector('.bk-tabs').addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); go(cur + d, true); tabs[cur].focus(); }
+    });
+    prev.addEventListener('click', function () { go(cur - 1); });
+    next.addEventListener('click', function () { go(cur + 1); });
+    window.openBuilderStep = function (el) { var p = el && el.closest('.bk-panel'); if (p) go(panels.indexOf(p), true); };
+    go(0, true);
+
+    var b = document.getElementById('mobileBarBouquet'), g = document.getElementById('mobileBarGeneral'), p = document.getElementById('mobileBarPrice'), src = document.getElementById('customBouquetPrice');
+    if (!b || !g || !src) return;
+    function price() { p.textContent = src.textContent; }
+    price(); new MutationObserver(price).observe(src, { childList: true, characterData: true, subtree: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) {
+        var on = en[en.length - 1].isIntersecting;
+        b.classList.toggle('hidden', !on); b.classList.toggle('flex', on);
+        g.classList.toggle('hidden', on); g.classList.toggle('flex', !on);
+    }, { rootMargin: '-45% 0px -45% 0px' }).observe(root);
+})();
 </script>
 </body>
 </html>
