@@ -146,7 +146,12 @@
   var KAGIT = { '#F3DCDA': 'pembe', '#C9D5C2': 'yesil', '#DCD5EE': 'lavanta', '#F1C7AC': 'seftali', '#FDFBF7': 'krem' };
   function kagit(renk) { var k = KAGIT[String(renk).toUpperCase()]; if (!k) return null; var r = { arka: url('kagit-' + k, '-arka'), on: url('kagit-' + k, '-on') }; r.arka = href(r.arka); r.on = href(r.on); return r; }
   function ek(a) { return href(url(a)); }
+  // kâğıt renginin görsellerini indirir; hepsi hazır olunca adreslerini verir (renk geçişi görsel gelmeden başlamasın diye)
+  function kagitHazirla(renk) {
+    var k = KAGIT[String(renk).toUpperCase()]; if (!k) return Promise.resolve(null);
+    return Promise.all([yukle(url('kagit-' + k, '-arka')), yukle(url('kagit-' + k, '-on')), yukle(url('kurdele-' + k))]).then(function (r) { return r[0] && r[1] && r[2] ? { arka: r[0], on: r[1], kurdele: r[2] } : null; });
+  }
   function kurdele(renk) { return ek('kurdele-' + (KAGIT[String(renk).toUpperCase()] || 'krem')); }
-  window.C3 = { dal: dal, tur: tur, kagit: kagit, kurdele: kurdele, ek: ek, ad: ad, bitkiHtml: bitkiHtml, basHtml: basHtml, buketBasla: buketBasla, salin: salin, sonUrl: function (f) { var a = ad(f); return a ? url(a, '-son') : ''; } };
+  window.C3 = { dal: dal, tur: tur, kagit: kagit, kagitHazirla: kagitHazirla, kurdele: kurdele, ek: ek, ad: ad, bitkiHtml: bitkiHtml, basHtml: basHtml, buketBasla: buketBasla, salin: salin, sonUrl: function (f) { var a = ad(f); return a ? url(a, '-son') : ''; } };
   if (document.readyState !== 'loading') kur(); else document.addEventListener('DOMContentLoaded', kur);
 })();

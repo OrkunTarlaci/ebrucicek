@@ -24,7 +24,7 @@
     <link rel="preload" as="image" href="image/siyah-vazoda-pembe-gul-ve-pembe-beyaz-papatyalar-vbt1609-f6de637a-1726-4e61-9deb-5b4ca50a20e2.webp" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet"></noscript>
-    <script src="assets/cicek3d.js?v=32f97108"></script>
+    <script src="assets/cicek3d.js?v=38ce511f"></script>
     <script src="assets/icons.js?v=e1745353" defer></script>
 
     <script type="application/ld+json">
@@ -114,7 +114,7 @@
 
         .stem-input::-webkit-outer-spin-button, .stem-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
         .stem-input { -moz-appearance:textfield; appearance:textfield; }
-        .wrap-opt { transition: transform .2s, box-shadow .2s; }
+        .wrap-opt { transition: transform .2s, box-shadow .45s ease; }
         .wrap-opt.is-active { box-shadow:0 0 0 2px #254D3A; }
         .size-opt.is-active { background:#254D3A; color:#FAF7F0; border-color:#254D3A; }
 
@@ -2754,9 +2754,9 @@
                 const cam = k => '<image ' + C3.ek('vazo-' + k) + ' x="100" y="214" width="120" height="120"/>';
                 o += '<ellipse cx="163" cy="329" rx="52" ry="6" fill="url(#' + gS + ')"/>' + cam('arka') +
                     '<g transform="translate(0 5)">' + flowersLayerHtml(counts, uid, true, '<g transform="translate(0 -5)">' + cam('on') + '</g>') + '</g>' +
-                    '<g transform="translate(160 246) scale(.76) translate(-160 -268)"><image ' + C3.kurdele(wrap) + ' x="-10" y="0" width="340" height="340"/></g>';
+                    '<g transform="translate(160 246) scale(.76) translate(-160 -268)"><image data-kat="kurdele" ' + C3.kurdele(wrap) + ' x="-10" y="0" width="340" height="340"/></g>';
             } else if (kagit) {
-                const kat = k => '<image ' + kagit[k] + ' x="-10" y="0" width="340" height="340"/>';
+                const kat = k => '<image data-kat="' + k + '" ' + kagit[k] + ' x="-10" y="0" width="340" height="340"/>';
                 // kâğıdın dış kenarı sınırdır: dal ve çiçekler yandan ya da alttan dışarı çıkamaz
                 o += '<clipPath id="kl' + uid + '"><path d="M-60,-80 L-60,118 L18,124 L20,151 38,164 60,184 86,210 112,237 L112,256 160,275 210,256 L212,240 233,210 258,184 268,170 287,151 299,137 L380,130 380,-80Z"/></clipPath>';
                 o += kat('arka') + '<g clip-path="url(#kl' + uid + ')"><g transform="translate(0 13)">' + flowersLayerHtml(counts, uid, true) + '</g></g>' + kat('on');
@@ -2835,6 +2835,51 @@
                     svg.innerHTML = bouquetSceneSvg(state.counts, state.wrapColor, 'q' + i, { mini: svg.classList.contains('lg:hidden'), extras: extraIds, note });
                 });
             }
+        }
+
+        // Kâğıt rengi geçişi: yeni renk soldan sağa yumuşak bir çizgiyle kayarak gelir, çizginin üstünden hafif bir ışık geçer.
+        // Yalnızca kâğıt ve kurdele değişir; çiçekler yerinde kalır, yeniden çizilmez.
+        const kagitGecis = { calisiyor: false, sirada: false, hiz: 1, no: 0 };
+        function kagitGecisi() {
+            const G = kagitGecis, svg = document.getElementById('bouquetSvgPreview'), renk = state.wrapColor;
+            document.getElementById('previewWrapName').textContent = state.wrapName;
+            if (G.calisiyor) { G.sirada = true; G.hiz = 3; return; } // arka arkaya basılırsa süren geçiş hızlanır, sonra son seçilen renk gelir
+            const no = ++G.no;
+            if (!window.C3 || !C3.kagitHazirla) return updatePreview();
+            C3.kagitHazirla(renk).then(r => {
+                if (no !== G.no || renk !== state.wrapColor) return;
+                const eski = [...svg.querySelectorAll('image[data-kat]')].filter(i => i.getAttribute('href') !== r?.[i.dataset.kat]);
+                if (!r || !eski.length || eski.some(i => !i.getAttribute('href'))) return updatePreview();
+                const NS = 'http://www.w3.org/2000/svg', defs = document.createElementNS(NS, 'defs'), kutu = '<rect x="-20" y="-20" width="370" height="380" fill="url(#';
+                defs.innerHTML = '<linearGradient id="kgA" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>' +
+                    '<linearGradient id="kgB" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>' +
+                    '<mask id="kgM" maskUnits="userSpaceOnUse" x="-20" y="-20" width="370" height="380">' + kutu + 'kgA)"/></mask><mask id="kgI" maskUnits="userSpaceOnUse" x="-20" y="-20" width="370" height="380">' + kutu + 'kgB)"/></mask>' +
+                    '<filter id="kgF" x="0" y="0" width="1" height="1"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>';
+                const ekler = [defs];
+                svg.appendChild(defs);
+                eski.forEach(i => {
+                    const ust = i.cloneNode(); // eski renk üstte durur ve kayarak silinir
+                    ust.removeAttribute('data-kat'); ust.setAttribute('mask', 'url(#kgM)');
+                    i.setAttribute('href', r[i.dataset.kat]); i.after(ust); ekler.push(ust);
+                    if (i.dataset.kat === 'arka') return;
+                    const isik = document.createElementNS(NS, 'g'), im = i.cloneNode(); im.removeAttribute('data-kat');
+                    im.setAttribute('filter', 'url(#kgF)'); isik.setAttribute('mask', 'url(#kgI)'); isik.setAttribute('opacity', '.5');
+                    isik.appendChild(im); ust.after(isik); ekler.push(isik);
+                });
+                const yer = (id, d, en) => { const g = defs.querySelector('#' + id); g.setAttribute('x1', d * .88); g.setAttribute('y1', d * .47); g.setAttribute('x2', (d + en) * .88); g.setAttribute('y2', (d + en) * .47); };
+                let p = 0, once = performance.now();
+                G.calisiyor = true; G.hiz = 1;
+                const bitir = () => { ekler.forEach(e => e.remove()); G.calisiyor = false; if (G.sirada) { G.sirada = false; kagitGecisi(); } };
+                const adim = t => {
+                    if (!defs.isConnected) return bitir(); // bu arada buket yeniden çizildi (yeni renkle)
+                    p = Math.min(1, p + Math.max(0, t - once) / 1150 * G.hiz); once = t;
+                    const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, d = -70 + e * 500;
+                    yer('kgA', d, 75); yer('kgB', d - 6, 80);
+                    if (p < 1) requestAnimationFrame(adim); else bitir();
+                };
+                yer('kgA', -70, 75); yer('kgB', -76, 80);
+                requestAnimationFrame(adim);
+            });
         }
 
         function refreshBuilder() {
@@ -3250,9 +3295,18 @@
                 const w = wrapOptions[Number(btn.dataset.wrap)];
                 state.wrapColor = w.color;
                 state.wrapName = w.name;
-                renderWraps();
-                updatePreview();
+                document.querySelectorAll('#wrapColorOptions [data-wrap]').forEach(b => b.classList.toggle('is-active', b === btn));
+                kagitGecisi();
             });
+            // renkler ekrana gelince görselleri önden indirilir, ilk seçimde de bekletmez
+            if ('IntersectionObserver' in window) {
+                const o = new IntersectionObserver(L => {
+                    if (!L.some(x => x.isIntersecting)) return;
+                    o.disconnect();
+                    if (window.C3 && C3.kagitHazirla) wrapOptions.forEach(w => C3.kagitHazirla(w.color));
+                });
+                o.observe(document.getElementById('wrapColorOptions'));
+            }
 
             // Teslimat formu
             const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
