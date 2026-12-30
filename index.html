@@ -309,7 +309,7 @@
             .bk-summary { margin-top:.9rem; padding:.9rem 1.1rem; }
             .bk-summary > * + * { margin-top:.45rem; }
             #previewExtrasList { min-height:2lh; }
-            #previewFlowersList { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+            #previewFlowersList { min-height:3lh; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
             #cicek-turleri { height:49.5rem; display:flex; flex-direction:column; }
             /* adımlar arasında geçerken ve ekstra açılınca kutunun boyu hiç değişmez; uzun içerik kutunun içinde kayar */
             .bk-panel { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:auto; scrollbar-width:thin; scrollbar-color:#C9D5C2 transparent; }
@@ -1703,13 +1703,9 @@
         const HOME_MAX = 6;           // ana sayfada en fazla bu kadar ürün gösterilir
         const NOTE_MAX = 220;
 
-        function defaultCounts() {
-            const q = [2, 1, 1, 1, 1, 1], c = {};
-            mainFlowers().forEach((f, i) => { c[f.id] = i < q.length ? q[i] : 0; });
-            return c;
-        }
+        // Tasarım boş başlar: bukette yalnızca yeşillik görünür, çiçekleri müşteri seçer
         const defaultState = () => ({
-            counts: defaultCounts(),
+            counts: {},
             extras: { e_chocolate: 0, e_teddy: 0, e_balloon: 0, e_vase: 0 },
             wrapColor: wrapOptions[0].color,
             wrapName: wrapOptions[0].name
@@ -2630,15 +2626,6 @@
             });
         }
 
-        // Cipso (gypsophila) öbeği: çiçeklerin arasına serpilen minik beyaz noktalar
-        function gypso(x, y, s) {
-            const pts = [[0, 0], [-6, -3], [5, -5], [-3, 5], [6, 4], [-8, 4], [1, -9], [9, -1]];
-            let o = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s + ')">';
-            pts.forEach((p, i) => { o += '<path d="M0,10 Q' + (p[0] * .4) + ',6 ' + p[0] + ',' + p[1] + '" stroke="#9DB59F" stroke-width=".7" fill="none"/>'; });
-            pts.forEach((p, i) => { o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 ? 2.2 : 2.7) + '" fill="#FFFFFF" stroke="#E2DCCD" stroke-width=".6"/>'; });
-            return o + '</g>';
-        }
-
         // Okaliptüs dalı: kavisli sap + yuvarlak gümüş yeşil yapraklar
         function eucalyptus(deg, len) {
             const rad = deg * Math.PI / 180, ox = 160, oy = 236;
@@ -2673,7 +2660,7 @@
             return o;
         }
 
-        // Saplar, yeşillik, cipso ve çiçek başları
+        // Saplar, yeşillik ve çiçek başları (müşterinin seçmediği hiçbir çiçek bukete eklenmez)
         // vazo: saplar vazonun boynunda kesişir, camın içinde açılarak suya iner
         function flowersLayerHtml(counts, uid, uc, vazo) {
             const placed = placeFlowers(counts), n = placed.length;
@@ -2686,7 +2673,7 @@
             const L = 120 + Math.min(70, spread * .8);
             if (uc) {
                 const dal = (ad, deg, len) => { const w = len * 1.21; return '<image ' + C3.ek(ad) + ' x="' + (-w / 2).toFixed(1) + '" y="' + (-w * .976).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + w.toFixed(1) + '" transform="translate(160 240) rotate(' + deg + ')"/>'; };
-                [['yesillik-dal2', -31, 1.13], ['yesillik-dal2', 33, 1.1], ['yesillik-dal1', -36, 1.2], ['yesillik-dal1', 37, 1.2], ['yesillik-cipso', -26, 1.12], ['yesillik-cipso', 27, 1.1], ['yesillik-dal2', -13, 1.16], ['yesillik-dal1', 15, 1.2], ['yesillik-cipso', 2, 1.08]].forEach(g => { o += dal(g[0], g[1], L * g[2]); });
+                [['yesillik-dal2', -31, 1.13], ['yesillik-dal2', 33, 1.1], ['yesillik-dal1', -36, 1.2], ['yesillik-dal1', 37, 1.2], ['yesillik-dal2', -23, 1.17], ['yesillik-dal1', 26, 1.18], ['yesillik-dal2', -13, 1.16], ['yesillik-dal1', 15, 1.2], ['yesillik-dal1', -5, 1.14], ['yesillik-dal2', 5, 1.2]].forEach(g => { o += dal(g[0], g[1], L * g[2]); });
             } else {
             [[-58, L * .92], [58, L * .92], [-34, L * 1.05], [34, L * 1.05]].forEach(g => { o += greenerySpray(g[0], g[1]); });
             [[-70, L * .8], [70, L * .8], [-22, L * 1.1], [24, L * 1.08]].forEach(g => { o += eucalyptus(g[0], g[1]); });
@@ -2706,12 +2693,6 @@
             placed.forEach(p => {
                 const cx = 160 + (p.x - 160) * .3, cy = 236 - (236 - p.y) * .62;
                 o += '<path d="M160,238 Q' + cx.toFixed(1) + ',' + cy.toFixed(1) + ' ' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + '" fill="none" stroke="#5E8A6C" stroke-width="2.4" stroke-linecap="round"/>';
-            });
-            // cipso: çiçeklerin dış kenarına, aralara serpiştirilir
-            placed.forEach((p, i) => {
-                if (uc || i === 0 || i % 2) return;
-                const a = Math.atan2(p.y - 138, p.x - 160) + .42, d = Math.hypot(p.x - 160, p.y - 138) + 15 * p.s;
-                o += gypso(160 + Math.cos(a) * d * 1.08, 138 + Math.sin(a) * d * .92, .9 + p.s * .2);
             });
             if (vazo) o += vazo; // camın ön yüzü sapların önünde, çiçek başlarının arkasındadır
             // çiçek başları: arkadan öne
@@ -2778,7 +2759,7 @@
             o += '<path d="M138,262 C92,240 52,188 32,112 C72,112 118,146 154,232 Z M182,262 C228,240 268,188 288,112 C248,112 202,146 166,232 Z" fill="url(#' + gD + ')"/>';
             o += '<path d="M44,124 C80,132 120,168 150,234 M276,124 C240,132 200,168 170,234" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>';
 
-            // yeşillik, cipso, çiçekler
+            // yeşillik, çiçekler
             o += flowersLayerHtml(counts, uid);
 
             // ön kâğıt: V kesimli ana yüzey + noktalı doku + üstüne bindirilmiş sağ kanat
@@ -2872,8 +2853,8 @@
         function scaleBouquet(target) {
             let ids = flowersCatalog.map(f => f.id).filter(id => (state.counts[id] || 0) > 0);
             let base = {};
-            if (!ids.length) { base = defaultState().counts; ids = Object.keys(base); }
-            else ids.forEach(id => { base[id] = state.counts[id]; });
+            if (!ids.length) { showToast('Önce en az 1 çiçek seçin, sonra boyutu ayarlayın.', 'warning'); return; }
+            ids.forEach(id => { base[id] = state.counts[id]; });
             const total = ids.reduce((s, id) => s + base[id], 0) || 1;
             const next = {};
             ids.forEach(id => { next[id] = Math.max(1, Math.round(base[id] * target / total)); });
@@ -3046,7 +3027,6 @@
                 // kayıtlı/öntanımlı adetleri yeni kataloğa göre düzelt
                 const known = new Set(flowersCatalog.map(f => f.id));
                 Object.keys(state.counts).forEach(id => { if (!known.has(id)) delete state.counts[id]; });
-                if (!flowersCatalog.some(f => (state.counts[f.id] || 0) > 0)) state.counts = defaultCounts();
                 swap(extrasCatalog, d.extras);
                 if (Number.isFinite(Number(d.wrapFee))) BASE_WRAP_FEE = Number(d.wrapFee);
             } catch (err) {
