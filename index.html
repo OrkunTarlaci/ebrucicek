@@ -18,7 +18,7 @@
     <meta property="og:locale" content="tr_TR">
     <link rel="icon" href="image/Ebru_cicek_logo.png" type="image/png">
 
-    <link rel="stylesheet" href="assets/site.css?v=b5d7c8c4">
+    <link rel="stylesheet" href="assets/site.css?v=99bb2f5b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="image/siyah-vazoda-pembe-gul-ve-pembe-beyaz-papatyalar-vbt1609-f6de637a-1726-4e61-9deb-5b4ca50a20e2.webp" fetchpriority="high">
@@ -160,7 +160,6 @@
         #heroVideoLayer { background:url('video/hero-mobile.webp') center/cover no-repeat; }
         @media (min-width:768px){ #heroVideoLayer { background-image:url('video/hero-desktop.webp'); } }
         #heroVideoLayer.is-off #heroVideo { display:none; }
-        #heroVideoToggle[hidden] { display:none; }
         /* Video renkleri olduğu gibi görünür (üstünde krem perde yok). Mobil: yazısız, temiz bir blok.
            Masaüstü: tam genişlikte, 16:9 (kadraj kesilmez, fazla büyütülmez); yalnızca sol tarafta yazının okunması için koyu yeşil bir geçiş vardır. */
         .hero-tint { display:none; }
@@ -199,7 +198,6 @@
             #top main > section:first-child { padding-top:0; padding-bottom:0; }
             #heroVideoLayer { height:var(--hero-h); background:#FAF7F0; }
             #heroVideo { object-position:93% 30%; }
-            #heroVideoToggle { top:auto; bottom:1.25rem; right:1.5rem; width:2.5rem; height:2.5rem; opacity:.8; }
             #top main > section:first-child .hero-grid { display:block; }
             .hero-text { min-height:var(--hero-h); max-width:27rem; margin-left:var(--hx); display:flex; flex-direction:column; justify-content:center; position:relative; z-index:10; color:#fff; text-shadow:0 1px 2px rgba(10,25,18,.75), 0 0 14px rgba(10,25,18,.55), 0 0 34px rgba(10,25,18,.45); }
             .hero-text .hero-cta a { text-shadow:none; }
@@ -305,14 +303,17 @@
             #top main > #buket-tasarla { padding-top:4.5rem; padding-bottom:4.5rem; }
             #buket-tasarla .mb-12 { margin-bottom:2rem; }
             #buket-tasarla > div > .grid { gap:1.5rem; align-items:stretch; }
-            .bk-preview { height:100%; max-height:49rem; position:sticky; top:6.5rem; padding:1.25rem; box-shadow:0 18px 40px -26px rgba(24,57,43,.35); border-radius:1.5rem; display:flex; flex-direction:column; }
+            .bk-preview { height:100%; max-height:49.5rem; position:sticky; top:6.5rem; padding:1.25rem; box-shadow:0 18px 40px -26px rgba(24,57,43,.35); border-radius:1.5rem; display:flex; flex-direction:column; }
             .bk-preview > div:nth-child(2) { aspect-ratio:auto; max-width:none; flex:1 1 16rem; min-height:16rem; }
             #bouquetSvgPreview { position:absolute; inset:0; }
             .bk-summary { margin-top:.9rem; padding:.9rem 1.1rem; }
             .bk-summary > * + * { margin-top:.45rem; }
+            #previewExtrasList { min-height:2lh; }
             #previewFlowersList { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-            #cicek-turleri { height:100%; min-height:36rem; display:flex; flex-direction:column; }
-            .bk-panel { flex:1; }
+            #cicek-turleri { height:49.5rem; display:flex; flex-direction:column; }
+            /* adımlar arasında geçerken ve ekstra açılınca kutunun boyu hiç değişmez; uzun içerik kutunun içinde kayar */
+            .bk-panel { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:auto; scrollbar-width:thin; scrollbar-color:#C9D5C2 transparent; }
+            .bk-tabs, .bk-foot { flex:none; }
         }
 
         /* Koleksiyon karoları */
@@ -351,7 +352,6 @@
             #heroVideoLayer { position:absolute; left:0; right:0; top:0; margin:0; aspect-ratio:auto; height:var(--hero-h); background:#18392B; }
             #heroVideo { height:72%; bottom:auto; object-position:50% 30%; }
             .hero-tint { display:block; background:linear-gradient(to bottom, rgba(24,57,43,0) 0%, rgba(24,57,43,0) 44%, rgba(24,57,43,.55) 59%, #18392B 71%); }
-            #heroVideoToggle { width:2.5rem; height:2.5rem; bottom:auto; top:.75rem; right:.75rem; opacity:.85; }
             .hero-text { min-height:var(--hero-h); display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:1.1rem; color:#FAF7F0; }
             .hero-text h1 { font-size:clamp(1.9rem, 9.2vw, 2.6rem); margin-top:.5rem; text-shadow:0 2px 16px rgba(10,25,18,.5); }
             .hero-text h1 span { color:#F3DCDA; }
@@ -550,22 +550,21 @@
                    data-src-mobile="video/hero-mobile.mp4"
                    data-src-desktop="video/hero-desktop.mp4"></video>
             <div class="hero-tint absolute inset-0"></div>
-            <button type="button" id="heroVideoToggle" hidden aria-label="Arka plan videosunu duraklat" aria-pressed="false" class="pointer-events-auto absolute bottom-4 right-4 z-20 w-11 h-11 rounded-full bg-white/90 border border-sage shadow-sm text-forest text-sm flex items-center justify-center hover:bg-white transition">⏸</button>
         </div>
         <script>
         // Hero videosu: 'load' olayini ve 300 ms beklemeden, parse edilir edilmez baslar.
         // Hafif surum 3,5 sn icinde oynamazsa (Cloudinary ilk donusumu hazirlarken) orijinal dosyaya gecer.
         (function () {
-            var v = document.getElementById('heroVideo'), layer = document.getElementById('heroVideoLayer'), tg = document.getElementById('heroVideoToggle');
+            var v = document.getElementById('heroVideo'), layer = document.getElementById('heroVideoLayer');
             if (!v || !layer) return;
             var c = navigator.connection || {};
-            // Not: 'azaltılmış hareket' ayarı artık videoyu kapatmıyor (sessiz, dekoratif, yavaş görüntü); duraklatma düğmesi her zaman görünür.
+            // Not: 'azaltılmış hareket' ayarı artık videoyu kapatmıyor (sessiz, dekoratif, yavaş görüntü). Ziyaretçi videoyu durduramaz.
             // Yalnızca veri tasarrufu modunda poster gösterilir.
-            if (c.saveData) { layer.classList.add('is-off'); if (tg) tg.hidden = true; return; }
+            if (c.saveData) { layer.classList.add('is-off'); return; }
             var mq = matchMedia('(max-width: 767px)');
             function pick() { return [mq.matches ? v.dataset.srcMobile : v.dataset.srcDesktop, v.dataset.src].filter(Boolean); }
             var urls = pick();
-            var idx = 0, userPaused = false, timer = null, lastBuf = -1, ticks = 0, gaveUp = false;
+            var idx = 0, timer = null, lastBuf = -1, ticks = 0, gaveUp = false;
             v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true;
             function tryPlay() { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
             function giveUp() { gaveUp = true; clearInterval(timer); layer.classList.add('is-off'); }
@@ -583,30 +582,26 @@
                     if ((!progressed && ticks >= 4) || ticks >= 12) next();
                 }, 1000);
             }
-            v.addEventListener('playing', function () { clearInterval(timer); layer.classList.add('is-on'); layer.classList.remove('is-off'); if (tg) tg.hidden = false; });
+            v.addEventListener('playing', function () { clearInterval(timer); layer.classList.add('is-on'); layer.classList.remove('is-off'); });
             // Bekçi: video "oynuyor" görünüp kare ilerlemiyorsa (takılma/donma) yeniden başlat
             var wdLast = -1, wdStuck = 0;
             setInterval(function () {
-                if (gaveUp || userPaused || document.hidden || !v.src) return;
+                if (gaveUp || document.hidden || !v.src) return;
                 if (v.paused) { tryPlay(); return; }
                 if (Math.abs(v.currentTime - wdLast) < 0.05) { if (++wdStuck >= 3) { wdStuck = 0; var t = v.currentTime; v.load(); try { v.currentTime = t; } catch (e) {} tryPlay(); } }
                 else wdStuck = 0;
                 wdLast = v.currentTime;
             }, 2000);
-            v.addEventListener('canplay', function () { if (!userPaused) tryPlay(); });
+            v.addEventListener('canplay', function () { tryPlay(); });
             v.addEventListener('error', function () { if (!gaveUp) next(); });
             // Video ortada donarsa (ağ kesilmesi vb.) kısa süre sonra yeniden başlat
-            v.addEventListener('stalled', function () { setTimeout(function () { if (!userPaused && !gaveUp && v.readyState < 3) { var t = v.currentTime; v.load(); try { v.currentTime = t; } catch (e) {} tryPlay(); } }, 4000); });
-            document.addEventListener('visibilitychange', function () { if (!document.hidden && v.paused && !userPaused && !gaveUp && v.src) tryPlay(); });
+            v.addEventListener('stalled', function () { setTimeout(function () { if (!gaveUp && v.readyState < 3) { var t = v.currentTime; v.load(); try { v.currentTime = t; } catch (e) {} tryPlay(); } }, 4000); });
+            document.addEventListener('visibilitychange', function () { if (!document.hidden && v.paused && !gaveUp && v.src) tryPlay(); });
             ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(function (ev) {
-                window.addEventListener(ev, function () { if (v.paused && !userPaused && v.src) tryPlay(); }, { once: true, passive: true });
-            });
-            if (tg) tg.addEventListener('click', function () {
-                if (v.paused) { userPaused = false; tryPlay(); tg.textContent = '⏸'; tg.setAttribute('aria-label', 'Arka plan videosunu duraklat'); tg.setAttribute('aria-pressed', 'false'); }
-                else { userPaused = true; v.pause(); tg.textContent = '▶'; tg.setAttribute('aria-label', 'Arka plan videosunu oynat'); tg.setAttribute('aria-pressed', 'true'); }
+                window.addEventListener(ev, function () { if (v.paused && v.src) tryPlay(); }, { once: true, passive: true });
             });
             // Ekran telefon <-> bilgisayar genişliğine geçerse doğru kadrajlı videoya geç
-            if (mq.addEventListener) mq.addEventListener('change', function () { urls = pick(); idx = 0; gaveUp = false; load(); if (userPaused) v.pause(); });
+            if (mq.addEventListener) mq.addEventListener('change', function () { urls = pick(); idx = 0; gaveUp = false; load(); });
             load();
         })();
         </script>
