@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><canvas id=o></canvas><script type=module>
+import {Stüdyo} from './motor.js';import {sahne} from './turler.js';
+let st={};window.kare=(c,t,bas,sz,n)=>{const s=st[sz]||(st[sz]=new Stüdyo(sz));const {g,view}=sahne(c,t,bas);window.ucgen=g.i.length/3;return s.çek(g,n,view)};
+window.pafta=async(list,cols,sz,n,bg,q)=>{const k=document.createElement('canvas');k.width=cols*sz;k.height=Math.ceil(list.length/cols)*sz;const x=k.getContext('2d');if(bg){x.fillStyle=bg;x.fillRect(0,0,k.width,k.height)}
+ const y=document.createElement('canvas');y.width=y.height=sz;const yx=y.getContext('2d');
+ list.forEach(([c,t,b],i)=>{yx.putImageData(kare(c,t,b,sz,n),0,0);x.drawImage(y,(i%cols)*sz,Math.floor(i/cols)*sz)});
+ const bl=await new Promise(r=>k.toBlob(r,bg?'image/png':'image/webp',q||.9));const u=new Uint8Array(await bl.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+window.hazir=1;</script>

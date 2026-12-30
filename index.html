@@ -18,12 +18,13 @@
     <meta property="og:locale" content="tr_TR">
     <link rel="icon" href="image/Ebru_cicek_logo.png" type="image/png">
 
-    <link rel="stylesheet" href="assets/site.css?v=b1ccdf83">
+    <link rel="stylesheet" href="assets/site.css?v=b5d7c8c4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="image/siyah-vazoda-pembe-gul-ve-pembe-beyaz-papatyalar-vbt1609-f6de637a-1726-4e61-9deb-5b4ca50a20e2.webp" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet"></noscript>
+    <script src="assets/cicek3d.js?v=c02f7799"></script>
     <script src="assets/icons.js?v=e1745353" defer></script>
 
     <script type="application/ld+json">
@@ -279,6 +280,13 @@
         #builderFlowersGrid > div > div:first-child { gap:.55rem; }
         #builderFlowersGrid > div > div:first-child > span { width:2.6rem; height:2.6rem; }
         #builderFlowersGrid .stem-input { width:2.1rem; }
+        /* 3D çiçekler (assets/cicek3d.js) */
+        .c3box { padding:0 !important; overflow:hidden; background:linear-gradient(180deg,#FFFDFA,#FBEAE8) !important; }
+        #builderFlowersGrid > div > div:first-child > span.c3box { width:4rem; height:4rem; }
+        #allFlowersGrid .c3box { width:8.5rem; height:8.5rem; border-radius:1.35rem; }
+        .c3 { display:block; width:100%; height:100%; background-size:800% 500%; background-repeat:no-repeat; }
+        .c3s { animation:c3salin 3.6s ease-in-out infinite alternate; transform-origin:0 26px; }
+        @keyframes c3salin { from { transform:rotate(-1.9deg) translateX(-.35px); } to { transform:rotate(1.9deg) translateX(.35px); } }
         #openAllFlowersBtn { margin-top:.75rem; padding:.65rem .9rem; border-radius:1rem; }
         #otherFlowersSummary { margin-top:.75rem; padding:.7rem .8rem; }
         #sizeOptions button { padding:.8rem .5rem; }
@@ -297,7 +305,7 @@
             #top main > #buket-tasarla { padding-top:4.5rem; padding-bottom:4.5rem; }
             #buket-tasarla .mb-12 { margin-bottom:2rem; }
             #buket-tasarla > div > .grid { gap:1.5rem; align-items:stretch; }
-            .bk-preview { height:100%; padding:1.25rem; box-shadow:0 18px 40px -26px rgba(24,57,43,.35); border-radius:1.5rem; display:flex; flex-direction:column; }
+            .bk-preview { height:100%; max-height:49rem; position:sticky; top:6.5rem; padding:1.25rem; box-shadow:0 18px 40px -26px rgba(24,57,43,.35); border-radius:1.5rem; display:flex; flex-direction:column; }
             .bk-preview > div:nth-child(2) { aspect-ratio:auto; max-width:none; flex:1 1 16rem; min-height:16rem; }
             #bouquetSvgPreview { position:absolute; inset:0; }
             .bk-summary { margin-top:.9rem; padding:.9rem 1.1rem; }
@@ -1346,7 +1354,7 @@
                     <p class="font-serif text-2xl font-bold text-forest" id="allFlowersPrice">₺0</p>
                   </div>
                 </div>
-                <button type="button" data-close-allflowers class="px-6 sm:px-8 py-3.5 rounded-full bg-forest hover:bg-forestDeep text-cream font-semibold shadow-soft inline-flex items-center gap-2.5 transition active:scale-95">
+                <button type="button" data-close-allflowers class="whitespace-nowrap px-6 sm:px-8 py-3.5 rounded-full bg-forest hover:bg-forestDeep text-cream font-semibold shadow-soft inline-flex items-center gap-2.5 transition active:scale-95">
                     Buketimi Gör <i data-lucide="arrow-right" class="w-4 h-4 text-blush"></i>
                 </button>
             </div>
@@ -1653,7 +1661,7 @@
                     id, name, price,
                     color: HEX_RE.test(f.color) ? f.color : '#F3DCDA',
                     center: HEX_RE.test(f.center) ? f.center : '#E5989B',
-                    shape: FLOWER_SHAPE_SET.has(f.shape) ? f.shape : 'rose',
+                    shape: FLOWER_SHAPE_SET.has(f.shape) || (window.C3 && C3.tur(f.shape)) ? f.shape : 'rose',
                     cat: (typeof f.cat === 'string' && f.cat.trim()) ? f.cat.trim() : 'Diğer'
                 }));
                 delete out[out.length - 1].photo;
@@ -1671,6 +1679,11 @@
                 chip: 'w-6 h-6 rounded-full bg-white border border-ink/10 p-0.5',
                 card: 'block w-24 h-24 rounded-2xl bg-gradient-to-b from-cream to-blush/30 border border-sage/60 p-3'
             }[kind];
+            // 3D görseli olan çiçekler: kartta filizden açmış hale büyür; olmayanlarda (yeni eklenen tür/renk) çizim kullanılır
+            if (window.C3 && C3.ad(f)) {
+                if (kind === 'chip') return '<span class="' + box + '"><img src="' + C3.sonUrl(f) + '" alt="" class="w-full h-full object-contain" loading="lazy"></span>';
+                return '<span class="' + box + ' c3box">' + C3.bitkiHtml(f, kind + '-' + f.id) + '</span>';
+            }
             return '<span class="' + box + '">' + flowerSwatchSvg(f) + '</span>';
         }
 
@@ -2071,7 +2084,7 @@
             document.getElementById('allFlowersGrid').innerHTML = list.length ? list.slice(0, allFlowersLimit).map(f => {
                 const c = state.counts[f.id] || 0;
                 return '<article class="relative bg-white rounded-3xl p-4 border ' + (c > 0 ? 'border-forest/60 ring-2 ring-forest/20' : 'border-sage hover:border-sageDark') + ' shadow-soft flex flex-col items-center text-center gap-3 transition">' +
-                    (c > 0 ? '<span class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 rounded-full bg-forest text-cream text-[11px] font-bold shadow-sm">✓ ' + c + ' dal</span>' : '') +
+                    (c > 0 ? '<span class="absolute top-2.5 right-2.5 z-[1] px-2.5 py-1 rounded-full bg-forest text-cream text-[11px] font-bold shadow-sm">✓ ' + c + ' dal</span>' : '') +
                     flowerThumbHtml(f, 'card') +
                     '<div><h4 class="font-sans text-sm font-semibold leading-tight">' + esc(f.name) + '</h4>' +
                     (f.variety ? '<p class="text-[11px] italic text-forestLight/80 mt-0.5">' + esc(f.variety) + '</p>' : '') +
@@ -2595,16 +2608,29 @@
         }
 
         // Çiçek dizilimi: kubbe biçiminde, her çiçek hafif kaydırılıp döndürülür (el yapımı görünüm); arkadakiler biraz küçük
+        // Her dalın buketteki yeri sabittir: yeni çiçek boş yere girer, diğerleri yer değiştirmez
+        const BUKET_YER = new Map();
         function placeFlowers(counts) {
             const chosen = orderedFlowers(counts), n = chosen.length;
             const sc = n <= 3 ? 1.66 : n <= 6 ? 1.52 : n <= 10 ? 1.38 : n <= 16 ? 1.22 : 1.08;
-            const tight = n <= 7 ? 1.2 : n <= 12 ? 1.08 : 1;
-            return chosen.map((f, i) => {
+            const tight = (n <= 7 ? 1.2 : n <= 12 ? 1.08 : 1) * 1.14;
+            const sayac = {}, keys = chosen.map(f => f.id + '~' + (sayac[f.id] = (sayac[f.id] || 0) + 1)), var_ = new Set(keys);
+            BUKET_YER.forEach((v, k) => { if (!var_.has(k)) BUKET_YER.delete(k); });
+            const dolu = new Set([...BUKET_YER.values()].filter(v => v < n));
+            let bos = 0;
+            keys.forEach(k => {
+                if (BUKET_YER.has(k) && BUKET_YER.get(k) < n) return;
+                while (dolu.has(bos)) bos++;
+                BUKET_YER.set(k, bos); dolu.add(bos);
+            });
+            return chosen.map((f, j) => {
+                const i = BUKET_YER.get(keys[j]);
                 const px = POSITIONS[i][0], py = POSITIONS[i][1];
                 const x = 160 + (px - 160) * tight + ((i * 37) % 7 - 3) * .9;
-                const y = 138 + (py - 138) * tight + ((i * 53) % 5 - 2) * .9;
+                let y = 138 + (py - 138) * tight + ((i * 53) % 5 - 2) * .9;
+                y = Math.min(y, 236 - (Math.abs(x - 160) + 19 * sc)); // kenardaki çiçek kâğıdın içinde kalsın diye yukarı alınır
                 const depth = Math.min(1.06, Math.max(.9, .9 + (y - 78) / 520));
-                return { f, x, y, s: sc * depth, r: ((i * 47) % 17 - 8) * 2 };
+                return { f, k: keys[j], x, y, s: sc * depth * .95, r: ((i * 47) % 17 - 8) * 2 };
             });
         }
 
@@ -2652,14 +2678,21 @@
         }
 
         // Saplar, yeşillik, cipso ve çiçek başları
-        function flowersLayerHtml(counts) {
+        function flowersLayerHtml(counts, uid, uc) {
             const placed = placeFlowers(counts), n = placed.length;
+            const dalMi = p => window.C3 ? C3.dal(p.f.shape) : /^(leaf|lavender|cotton)$/.test(p.f.shape); // ince dallar arkada durur, çiçeklerin önünü kapatmaz
+            if (window.C3) C3.buketBasla(placed.map(p => p.k));
             const spread = n ? Math.max(...placed.map(p => Math.hypot((p.x - 160) / 1.35, p.y - 138))) : 0;
             let o = '';
             // yeşillik buketin büyüklüğüne göre yayılır
             const L = 120 + Math.min(70, spread * .8);
+            if (uc) {
+                const dal = (ad, deg, len) => { const w = len * 1.21; return '<image ' + C3.ek(ad) + ' x="' + (-w / 2).toFixed(1) + '" y="' + (-w * .976).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + w.toFixed(1) + '" transform="translate(160 240) rotate(' + deg + ')"/>'; };
+                [['_dal2', -31, 1.13], ['_dal2', 33, 1.1], ['_dal1', -36, 1.2], ['_dal1', 37, 1.2], ['_cipso', -26, 1.12], ['_cipso', 27, 1.1], ['_dal2', -13, 1.16], ['_dal1', 15, 1.2], ['_cipso', 2, 1.08]].forEach(g => { o += dal(g[0], g[1], L * g[2]); });
+            } else {
             [[-58, L * .92], [58, L * .92], [-34, L * 1.05], [34, L * 1.05]].forEach(g => { o += greenerySpray(g[0], g[1]); });
             [[-70, L * .8], [70, L * .8], [-22, L * 1.1], [24, L * 1.08]].forEach(g => { o += eucalyptus(g[0], g[1]); });
+            }
             // saplar (çiçek başlarının altında kalır)
             placed.forEach(p => {
                 const cx = 160 + (p.x - 160) * .3, cy = 236 - (236 - p.y) * .62;
@@ -2667,12 +2700,20 @@
             });
             // cipso: çiçeklerin dış kenarına, aralara serpiştirilir
             placed.forEach((p, i) => {
-                if (i === 0 || i % 2) return;
+                if (uc || i === 0 || i % 2) return;
                 const a = Math.atan2(p.y - 138, p.x - 160) + .42, d = Math.hypot(p.x - 160, p.y - 138) + 15 * p.s;
                 o += gypso(160 + Math.cos(a) * d * 1.08, 138 + Math.sin(a) * d * .92, .9 + p.s * .2);
             });
             // çiçek başları: arkadan öne
-            placed.slice().sort((a, b) => a.y - b.y).forEach(p => {
+            o += '<defs><radialGradient id="fg' + uid + '"><stop offset="0" stop-color="#1E2A20" stop-opacity=".42"/><stop offset=".6" stop-color="#1E2A20" stop-opacity=".2"/><stop offset="1" stop-color="#1E2A20" stop-opacity="0"/></radialGradient></defs>';
+            placed.slice().sort((a, b) => (dalMi(b) - dalMi(a)) || a.y - b.y).forEach((p, i) => {
+                const bas = window.C3 ? C3.basHtml(p.f, p.k, 58) : '';
+                if (bas) {
+                    const dal = dalMi(p);
+                    o += (dal ? '' : '<ellipse cx="' + (p.x + 1.5).toFixed(1) + '" cy="' + (p.y + 5 * p.s).toFixed(1) + '" rx="' + (27 * p.s).toFixed(1) + '" ry="' + (24 * p.s).toFixed(1) + '" fill="url(#fg' + uid + ')"/>') +
+                        '<g transform="translate(' + p.x.toFixed(1) + ' ' + (p.y - (dal ? 17 * p.s : 0)).toFixed(1) + ') rotate(' + (p.r * (dal ? 1 : .6)).toFixed(1) + ') scale(' + (p.s * (dal ? 1.18 : 1)).toFixed(3) + ')"><g class="c3s" style="' + C3.salin(i) + '">' + bas + '</g></g>';
+                    return;
+                }
                 o += '<ellipse cx="' + (p.x + 2).toFixed(1) + '" cy="' + (p.y + 7 * p.s).toFixed(1) + '" rx="' + (13 * p.s).toFixed(1) + '" ry="' + (9.5 * p.s).toFixed(1) + '" fill="#18392B" opacity=".13"/>' +
                     '<g transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + p.r + ') scale(' + p.s.toFixed(3) + ')">' + flowerArt(p.f) + '</g>';
             });
@@ -2702,6 +2743,14 @@
             o += '<ellipse cx="160" cy="150" rx="140" ry="122" fill="url(#' + gH + ')"/>';
             o += '<ellipse cx="160" cy="328" rx="64" ry="7" fill="url(#' + gS + ')"/>';
 
+            // 3D ambalaj: hazır görseli olan renklerde kâğıt ve kurdele görüntüsü kullanılır, yoksa aşağıdaki çizim
+            const kagit = window.C3 ? C3.kagit(wrap) : null;
+            if (kagit) {
+                const kat = k => '<image ' + kagit[k] + ' x="-10" y="0" width="340" height="340"/>';
+                // kâğıdın dış kenarı sınırdır: dal ve çiçekler yandan ya da alttan dışarı çıkamaz
+                o += '<clipPath id="kl' + uid + '"><path d="M-60,-80 L-60,118 L18,124 L20,151 38,164 60,184 86,210 112,237 L112,256 160,275 210,256 L212,240 233,210 258,184 268,170 287,151 299,137 L380,130 380,-80Z"/></clipPath>';
+                o += kat('arka') + '<g clip-path="url(#kl' + uid + ')"><g transform="translate(0 13)">' + flowersLayerHtml(counts, uid, true) + '</g></g>' + kat('on');
+            } else {
             // arka kâğıt (dalgalı üst kenar) ve iç tül kâğıt
             o += '<path d="M148,322 L172,322 C214,296 270,226 284,150 Q268,126 250,132 Q232,116 214,136 Q188,114 160,132 Q132,114 106,136 Q88,116 70,132 Q52,126 36,150 C50,226 106,296 148,322 Z" fill="' + wBack + '" stroke="' + wLine + '" stroke-width="1.1" stroke-linejoin="round"/>';
             o += '<path d="M60,160 Q70,146 82,154 Q94,140 108,152 Q122,138 136,150 Q148,136 160,148 Q172,136 184,150 Q198,138 212,152 Q226,140 238,154 Q250,146 260,160 C252,214 214,262 160,286 C106,262 68,214 60,160 Z" fill="' + wIn + '" stroke="' + wLine + '" stroke-opacity=".45" stroke-width="1"/>';
@@ -2712,7 +2761,7 @@
             o += '<path d="M44,124 C80,132 120,168 150,234 M276,124 C240,132 200,168 170,234" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>';
 
             // yeşillik, cipso, çiçekler
-            o += flowersLayerHtml(counts);
+            o += flowersLayerHtml(counts, uid);
 
             // ön kâğıt: V kesimli ana yüzey + noktalı doku + üstüne bindirilmiş sağ kanat
             const front = 'M70,174 Q116,176 160,214 Q204,176 250,174 C240,236 210,294 172,322 L148,322 C110,294 80,236 70,174 Z';
@@ -2734,6 +2783,7 @@
             o += '<path d="M140,262 C128,256 118,262 120,272 M180,262 C192,256 202,262 200,272" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round"/>';
             o += '<rect x="151" y="264" width="18" height="16" rx="6" fill="' + rb + '" stroke="' + rbDark + '" stroke-width="1.1"/><path d="M155,268 Q160,266 165,268" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
 
+            }
             // kart notu yazıldıysa kurdeleye asılı küçük kart
             if (!opts.mini && opts.note) {
                 o += '<path d="M168,278 Q186,292 196,296" stroke="#B89A72" stroke-width=".9" fill="none"/>' +
@@ -2951,7 +3001,16 @@
         // ==========================================
         async function loadCatalog() {
             try {
-                const res = await fetch('urunler.json?v=' + Date.now(), { cache: 'no-store' });
+                // bağlantı bir an koparsa sayfa çiçeksiz kalmasın: kısa aralarla üç kez daha denenir
+                let res;
+                for (let kez = 0; ; kez++) {
+                    try {
+                        res = await fetch('urunler.json?v=' + Date.now(), { cache: 'no-store' });
+                        if (res.ok || res.status === 404) break;
+                    } catch (e) { if (kez >= 3) throw e; }
+                    if (kez >= 3) break;
+                    await new Promise(r => setTimeout(r, 400 * (kez + 1)));
+                }
                 if (!res.ok) throw new Error(res.status);
                 const sd = Date.parse(res.headers.get('date') || '');
                 if (!isNaN(sd)) SERVER_OFFSET = sd - Date.now();

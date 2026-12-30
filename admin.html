@@ -478,6 +478,8 @@
 
 <div id="toast" hidden></div>
 
+<script src="assets/cicek3d.js?v=c02f7799"></script>
+<script src="assets/cicek-kutuphane.js?v=3baa3869"></script>
 <script>
 (function(){
   'use strict';
@@ -1144,13 +1146,13 @@
     ['Beyaz Şakayık','peony','#FFF6F0','#F2D6C9',P,150,'f_beyaz_sakayik'],
     ['Mercan Şakayık','peony','#F9A98B','#E0704F',P,160,'f_mercan_sakayik'],
     ['Bordo Şakayık','peony','#B03A55','#6E1630',P,160,'f_bordo_sakayik'],
-    ['Turuncu Ranunkulus','peony','#F6A04D','#D26E1B',P,120,'f_turuncu_ranunkulus'],
-    ['Pembe Ranunkulus','peony','#F7B6C8','#E0809F',P,120,'f_pembe_ranunkulus'],
-    ['Beyaz Ranunkulus','peony','#FFFFFF','#EADFCB',P,120,'f_beyaz_ranunkulus'],
-    ['Sarı Ranunkulus','peony','#F8D55B','#E0A21F',P,120,'f_sari_ranunkulus'],
-    ['Kırmızı Ranunkulus','peony','#D63B4A','#8A1B28',P,125,'f_kirmizi_ranunkulus'],
-    ['Pembe Kamelya','peony','#F2A7BD','#C95C7F',P,140,'f_pembe_kamelya'],
-    ['Beyaz Kamelya','peony','#FFFFFF','#EED9D2',P,140,'f_beyaz_kamelya'],
+    ['Turuncu Ranunkulus','ranunkulus','#F6A04D','#D26E1B',P,120,'f_turuncu_ranunkulus'],
+    ['Pembe Ranunkulus','ranunkulus','#F7B6C8','#E0809F',P,120,'f_pembe_ranunkulus'],
+    ['Beyaz Ranunkulus','ranunkulus','#FFFFFF','#EADFCB',P,120,'f_beyaz_ranunkulus'],
+    ['Sarı Ranunkulus','ranunkulus','#F8D55B','#E0A21F',P,120,'f_sari_ranunkulus'],
+    ['Kırmızı Ranunkulus','ranunkulus','#D63B4A','#8A1B28',P,125,'f_kirmizi_ranunkulus'],
+    ['Pembe Kamelya','kamelya','#F2A7BD','#C95C7F',P,140,'f_pembe_kamelya'],
+    ['Beyaz Kamelya','kamelya','#FFFFFF','#EED9D2',P,140,'f_beyaz_kamelya'],
     ['Kırmızı Karanfil','carn','#D1303F','#8E1B2A',P,60,'f_carnation_red'],
     ['Pembe Karanfil','carn','#F5B5C5','#E07C98',P,60,'f_carnation_pink'],
     ['Beyaz Karanfil','carn','#FFFFFF','#E5DCCB',P,60,'f_beyaz_karanfil'],
@@ -1275,14 +1277,22 @@
     ['Kuru Eğrelti','fern','#C9A872','#9C7A4A',Y,50,'f_kuru_egrelti'],
     ['Yeşil Yaprak','blade','#9EC7A5','#5F9477',Y,45,'f_yesil_yaprak']
   ];
+  /* Büyük çiçek kütüphanesi: assets/cicek-kutuphane.js (tools/cicek3d/liste.mjs dosyasından üretilir) */
+  var FLOWER_LIB_ILK = FLOWER_LIB;  /* boş kataloğun ilk kurulumunda yalnızca bu temel liste kullanılır */
+  if (window.CICEK_KUTUPHANE) {
+    FLOWER_LIB = FLOWER_LIB.concat(CICEK_KUTUPHANE.liste);
+    FLOWER_SPECIES = CICEK_KUTUPHANE.turler;
+    FLOWER_SHAPES = FLOWER_SHAPES.concat(CICEK_KUTUPHANE.sekiller);
+    FLOWER_LIB.forEach(function(x){ if (FLOWER_CATS.indexOf(x[4]) < 0) FLOWER_CATS.push(x[4]); });
+  }
   var MODELS_IMPORT_VERSION = 1;
   var CATALOG_VERSION = 1;
-  function libRecord(x){ return { id:x[6], name:x[0], variety:'', price:x[5], color:x[2], center:x[3], shape:x[1], cat:x[4] }; }
+  function libRecord(x){ return { id:x[6], name:x[0], variety:x[7] || '', price:x[5], color:x[2], center:x[3], shape:x[1], cat:x[4] }; }
   /* Tek seferlik başlatma: işaret yoksa mevcut çiçeklere DOKUNULMAZ; yalnızca katalog boşsa hazır çiçekler (FLOWER_LIB) kurulur ve işaret yazılır.
      İşaret varsa katalağa HİÇ dokunulmaz (silinen çiçek geri gelmez, eklenenler silinmez, sayı denetlenmez). */
   function initFlowerCatalogOnce(){
     if (data.flowerCatalog && data.flowerCatalog.initialized) return false;
-    if (!data.flowers.length) data.flowers = FLOWER_LIB.map(libRecord);
+    if (!data.flowers.length) data.flowers = FLOWER_LIB_ILK.map(libRecord);
     data.flowerCatalog = { initialized:true, version:CATALOG_VERSION };
     return true;
   }
@@ -1296,7 +1306,7 @@
   /* Tekrarlanabilir içe aktarma: yalnızca katalogda OLMAYAN hazır çiçekler eklenir. Var olan kayıtlara dokunulmaz, tekrar çalıştırmak kopya üretmez. */
   function importFlowerModels(){
     var ix = catIndex(), added = 0;
-    FLOWER_LIB.forEach(function(x){
+    FLOWER_LIB_ILK.forEach(function(x){
       if (libHave(x, ix.ids, ix.sig)) return;
       data.flowers.push(libRecord(x)); ix.ids[x[6]] = 1; ix.sig[x[1] + '|' + norm(x[0])] = 1; added++;
     });
@@ -1310,6 +1320,7 @@
   }
 
   function flowerSwatchSvg(f) {
+    if (window.C3 && C3.ad(f)) return '<img src="' + C3.sonUrl(f) + '" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain;display:block">';  /* sitedeki 3D görsel */
     return '<svg viewBox="-27 -27 54 54" aria-hidden="true">' + flowerSvg(f, 0, 0) + '</svg>';
   }
 
@@ -1659,12 +1670,14 @@
     $('fl_count').textContent = FLOWER_LIB.length;
     $('fl_chips').innerHTML = libCats().map(function(c){ return '<button type="button" data-flcat="' + esc(c) + '" class="' + (c === dlCat ? 'on' : '') + '">' + esc(c) + '</button>'; }).join('');
     var h = '', n = 0;
+    /* aramada önce adı uyanlar; adı uyan yoksa kategori adı uyanlar */
+    var adUyan = q && FLOWER_LIB.some(function(x){ return (x[0] + ' ' + (x[7] || '')).toLocaleLowerCase('tr-TR').indexOf(q) >= 0; });
     FLOWER_LIB.forEach(function(x, i){
       if (dlCat !== 'Tümü' && x[4] !== dlCat) return;
-      if (q && (x[0] + ' ' + x[4]).toLocaleLowerCase('tr-TR').indexOf(q) < 0) return;
+      if (q && (x[0] + ' ' + (adUyan ? '' : x[4]) + ' ' + (x[7] || '')).toLocaleLowerCase('tr-TR').indexOf(q) < 0) return;
       n++;
       var got = libHave(x, ix.ids, ix.sig);
-      h += '<div class="flcard"><span class="fl big">' + flowerSwatchSvg({ shape:x[1], color:x[2], center:x[3] }) + '</span><b>' + esc(x[0]) + '</b><small>' + esc(x[4]) + ' · ₺' + x[5] + '</small>' +
+      h += '<div class="flcard"><span class="fl big">' + flowerSwatchSvg({ shape:x[1], color:x[2], center:x[3] }) + '</span><b>' + esc(x[0]) + '</b><small>' + (x[7] ? '<i>' + esc(x[7]) + '</i><br>' : '') + esc(x[4]) + ' · ₺' + x[5] + '</small>' +
         '<button type="button" class="btn small ' + (got ? 'light' : '') + '" data-addlib="' + i + '"' + (got ? ' disabled' : '') + '>' + (got ? '✓ Eklendi' : '+ Ekle') + '</button></div>';
     });
     $('fl_grid').innerHTML = n ? h : '<div class="empty" style="grid-column:1/-1">Aramanıza uyan çiçek yok.</div>';

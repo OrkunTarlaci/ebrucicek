@@ -49,6 +49,10 @@ console.log('assets/site.css: ' + readFileSync(join(root, 'assets', 'site.css'))
 
 // tarayıcı önbelleği: dosya içeriği değişince index.html'deki ?v= damgası da değişir
 const stamp = f => createHash('sha1').update(readFileSync(join(root, 'assets', f))).digest('hex').slice(0, 8);
+// yönetim paneli de aynı 3D çiçek listesini kullanır
+const adm = readFileSync(join(root, 'admin.html'), 'utf8');
+const adm2 = adm.replace(/assets\/cicek3d\.js\?v=[\w]*/g, 'assets/cicek3d.js?v=' + stamp('cicek3d.js')).replace(/assets\/cicek-kutuphane\.js\?v=[\w]*/g, 'assets/cicek-kutuphane.js?v=' + stamp('cicek-kutuphane.js'));
+if (adm2 !== adm) writeFileSync(join(root, 'admin.html'), adm2);
 const page = readFileSync(join(root, 'index.html'), 'utf8');
-const next = page.replace(/assets\/(site\.css|icons\.js)\?v=[\w]*/g, (_, f) => 'assets/' + f + '?v=' + stamp(f));
+const next = page.replace(/assets\/(site\.css|icons\.js|cicek3d\.js)\?v=[\w]*/g, (_, f) => 'assets/' + f + '?v=' + stamp(f));
 if (next !== page) { writeFileSync(join(root, 'index.html'), next); console.log('index.html sürüm damgaları güncellendi'); }
