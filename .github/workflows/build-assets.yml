@@ -24,10 +24,10 @@ jobs:
       - run: npm run build
       - name: Değişiklik varsa kaydet
         run: |
-          if [ -n "$(git status --porcelain -- assets index.html)" ]; then
+          if [ -n "$(git status --porcelain -- assets index.html admin.html)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add assets index.html
+            git add assets index.html admin.html
             git commit -m "Site dosyaları derlendi (CSS + ikonlar)"
             git pull --rebase
             git push

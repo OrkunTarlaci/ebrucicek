@@ -48,7 +48,8 @@ execFileSync(process.execPath, [bin, '-c', join(root, 'tailwind.config.cjs'), '-
 console.log('assets/site.css: ' + readFileSync(join(root, 'assets', 'site.css')).length + ' bayt');
 
 // tarayıcı önbelleği: dosya içeriği değişince index.html'deki ?v= damgası da değişir
-const stamp = f => createHash('sha1').update(readFileSync(join(root, 'assets', f))).digest('hex').slice(0, 8);
+// (satır sonları eşitlenir: Windows'ta ve GitHub'da aynı damga çıksın)
+const stamp = f => createHash('sha1').update(readFileSync(join(root, 'assets', f), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
 // yönetim paneli de aynı 3D çiçek listesini kullanır
 const adm = readFileSync(join(root, 'admin.html'), 'utf8');
 const adm2 = adm.replace(/assets\/cicek3d\.js\?v=[\w]*/g, 'assets/cicek3d.js?v=' + stamp('cicek3d.js')).replace(/assets\/cicek-kutuphane\.js\?v=[\w]*/g, 'assets/cicek-kutuphane.js?v=' + stamp('cicek-kutuphane.js'));
