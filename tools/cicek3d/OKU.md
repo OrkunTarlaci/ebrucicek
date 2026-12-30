@@ -15,4 +15,6 @@ Tek bir modele bakmak için: `node tools/cicek3d/dene.mjs deneme.png 3 300 kala:
 
 Panelden özel renkle eklenen çiçek, aynı türün en yakın renkli görseliyle gösterilir. Kendi renginde görünmesi için yukarıdaki iki komut çalıştırılır.
 
+Dosya adları alt çizgiyle başlamamalı: GitHub Pages böyle dosyaları yayınlamaz. Buketin yan yeşillikleri bu yüzden `yesillik-*.webp` adındadır (modelleri `_dal1`, `_dal2`, `_cipso`).
+
 `three.js`: Three.js r164 (MIT lisansı).

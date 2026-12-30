@@ -2688,7 +2688,7 @@
             const L = 120 + Math.min(70, spread * .8);
             if (uc) {
                 const dal = (ad, deg, len) => { const w = len * 1.21; return '<image ' + C3.ek(ad) + ' x="' + (-w / 2).toFixed(1) + '" y="' + (-w * .976).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + w.toFixed(1) + '" transform="translate(160 240) rotate(' + deg + ')"/>'; };
-                [['_dal2', -31, 1.13], ['_dal2', 33, 1.1], ['_dal1', -36, 1.2], ['_dal1', 37, 1.2], ['_cipso', -26, 1.12], ['_cipso', 27, 1.1], ['_dal2', -13, 1.16], ['_dal1', 15, 1.2], ['_cipso', 2, 1.08]].forEach(g => { o += dal(g[0], g[1], L * g[2]); });
+                [['yesillik-dal2', -31, 1.13], ['yesillik-dal2', 33, 1.1], ['yesillik-dal1', -36, 1.2], ['yesillik-dal1', 37, 1.2], ['yesillik-cipso', -26, 1.12], ['yesillik-cipso', 27, 1.1], ['yesillik-dal2', -13, 1.16], ['yesillik-dal1', 15, 1.2], ['yesillik-cipso', 2, 1.08]].forEach(g => { o += dal(g[0], g[1], L * g[2]); });
             } else {
             [[-58, L * .92], [58, L * .92], [-34, L * 1.05], [34, L * 1.05]].forEach(g => { o += greenerySpray(g[0], g[1]); });
             [[-70, L * .8], [70, L * .8], [-22, L * 1.1], [24, L * 1.08]].forEach(g => { o += eucalyptus(g[0], g[1]); });
