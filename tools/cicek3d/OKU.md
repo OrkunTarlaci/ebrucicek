@@ -17,4 +17,6 @@ Panelden özel renkle eklenen çiçek, aynı türün en yakın renkli görseliyl
 
 Dosya adları alt çizgiyle başlamamalı: GitHub Pages böyle dosyaları yayınlamaz. Buketin yan yeşillikleri bu yüzden `yesillik-*.webp` adındadır (modelleri `_dal1`, `_dal2`, `_cipso`).
 
+Buket kâğıtları, kurdeleler ve cam vazo (`vazo.js`) ayrı üretilir: `node tools/cicek3d/ambalaj.mjs`, ardından `node tools/cicek3d/uret.mjs liste` ve `npm run build`.
+
 `three.js`: Three.js r164 (MIT lisansı).

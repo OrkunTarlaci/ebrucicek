@@ -24,7 +24,7 @@
     <link rel="preload" as="image" href="image/siyah-vazoda-pembe-gul-ve-pembe-beyaz-papatyalar-vbt1609-f6de637a-1726-4e61-9deb-5b4ca50a20e2.webp" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet"></noscript>
-    <script src="assets/cicek3d.js?v=e8b777b2"></script>
+    <script src="assets/cicek3d.js?v=32f97108"></script>
     <script src="assets/icons.js?v=e1745353" defer></script>
 
     <script type="application/ld+json">
@@ -2679,8 +2679,10 @@
         }
 
         // Saplar, yeşillik, cipso ve çiçek başları
-        function flowersLayerHtml(counts, uid, uc) {
+        // vazo: saplar vazonun boynunda kesişir, camın içinde açılarak suya iner
+        function flowersLayerHtml(counts, uid, uc, vazo) {
             const placed = placeFlowers(counts), n = placed.length;
+            if (vazo) placed.forEach(p => { p.y -= 4; }); // çiçekler vazonun ağzını kapatmasın
             const dalMi = p => window.C3 ? C3.dal(p.f.shape) : /^(leaf|lavender|cotton)$/.test(p.f.shape); // ince dallar arkada durur, çiçeklerin önünü kapatmaz
             if (window.C3) C3.buketBasla(placed.map(p => p.k));
             const spread = n ? Math.max(...placed.map(p => Math.hypot((p.x - 160) / 1.35, p.y - 138))) : 0;
@@ -2694,6 +2696,17 @@
             [[-58, L * .92], [58, L * .92], [-34, L * 1.05], [34, L * 1.05]].forEach(g => { o += greenerySpray(g[0], g[1]); });
             [[-70, L * .8], [70, L * .8], [-22, L * 1.1], [24, L * 1.08]].forEach(g => { o += eucalyptus(g[0], g[1]); });
             }
+            if (vazo) {
+                // sapların cam içindeki kısmı; suyun altında kırılma yüzünden biraz kayar
+                const uc_ = placed.map(p => (160 - p.x) * .42).concat([-27, 25, -13, 15]);
+                const sap = (kay, kal) => uc_.map((d, i) => {
+                    const ex = 160 + Math.max(-28, Math.min(28, d + ((i * 37) % 9 - 4) * 1.6)) * kay, ey = 313 - ((i * 29) % 5) * 1.6;
+                    const c = ['#5E8A6C', '#6F9A58', '#4F7B52'][i % 3];
+                    return '<path d="M' + (160 + (160 - ex) * .1).toFixed(1) + ',232 L' + ex.toFixed(1) + ',' + ey.toFixed(1) + '" stroke="' + c + '" stroke-width="' + kal + '" stroke-linecap="round"/><path d="M' + (159.4 + (160 - ex) * .1).toFixed(1) + ',232 L' + (ex - .6).toFixed(1) + ',' + (ey - 1).toFixed(1) + '" stroke="#CFE3B8" stroke-opacity=".45" stroke-width=".7" stroke-linecap="round"/>';
+                }).join('');
+                o += '<clipPath id="vu' + uid + '"><rect x="100" y="200" width="120" height="63"/></clipPath><clipPath id="va' + uid + '"><rect x="100" y="263" width="120" height="70"/></clipPath>' +
+                    '<g clip-path="url(#vu' + uid + ')">' + sap(1, 2.4) + '</g><g clip-path="url(#va' + uid + ')" opacity=".85" transform="translate(1.6 0)">' + sap(1.08, 3) + '</g>';
+            }
             // saplar (çiçek başlarının altında kalır)
             placed.forEach(p => {
                 const cx = 160 + (p.x - 160) * .3, cy = 236 - (236 - p.y) * .62;
@@ -2705,6 +2718,7 @@
                 const a = Math.atan2(p.y - 138, p.x - 160) + .42, d = Math.hypot(p.x - 160, p.y - 138) + 15 * p.s;
                 o += gypso(160 + Math.cos(a) * d * 1.08, 138 + Math.sin(a) * d * .92, .9 + p.s * .2);
             });
+            if (vazo) o += vazo; // camın ön yüzü sapların önünde, çiçek başlarının arkasındadır
             // çiçek başları: arkadan öne
             o += '<defs><radialGradient id="fg' + uid + '"><stop offset="0" stop-color="#1E2A20" stop-opacity=".42"/><stop offset=".6" stop-color="#1E2A20" stop-opacity=".2"/><stop offset="1" stop-color="#1E2A20" stop-opacity="0"/></radialGradient></defs>';
             placed.slice().sort((a, b) => (dalMi(b) - dalMi(a)) || a.y - b.y).forEach((p, i) => {
@@ -2744,9 +2758,17 @@
             o += '<ellipse cx="160" cy="150" rx="140" ry="122" fill="url(#' + gH + ')"/>';
             o += '<ellipse cx="160" cy="328" rx="64" ry="7" fill="url(#' + gS + ')"/>';
 
+            // cam vazo seçildiyse buket kâğıda sarılmaz: vazoya konur, boynuna seçilen renkte kurdele bağlanır
+            const vazo = !!window.C3 && (opts.extras || []).includes('e_vase');
+
             // 3D ambalaj: hazır görseli olan renklerde kâğıt ve kurdele görüntüsü kullanılır, yoksa aşağıdaki çizim
             const kagit = window.C3 ? C3.kagit(wrap) : null;
-            if (kagit) {
+            if (vazo) {
+                const cam = k => '<image ' + C3.ek('vazo-' + k) + ' x="100" y="214" width="120" height="120"/>';
+                o += '<ellipse cx="163" cy="329" rx="52" ry="6" fill="url(#' + gS + ')"/>' + cam('arka') +
+                    '<g transform="translate(0 5)">' + flowersLayerHtml(counts, uid, true, '<g transform="translate(0 -5)">' + cam('on') + '</g>') + '</g>' +
+                    '<g transform="translate(160 246) scale(.76) translate(-160 -268)"><image ' + C3.kurdele(wrap) + ' x="-10" y="0" width="340" height="340"/></g>';
+            } else if (kagit) {
                 const kat = k => '<image ' + kagit[k] + ' x="-10" y="0" width="340" height="340"/>';
                 // kâğıdın dış kenarı sınırdır: dal ve çiçekler yandan ya da alttan dışarı çıkamaz
                 o += '<clipPath id="kl' + uid + '"><path d="M-60,-80 L-60,118 L18,124 L20,151 38,164 60,184 86,210 112,237 L112,256 160,275 210,256 L212,240 233,210 258,184 268,170 287,151 299,137 L380,130 380,-80Z"/></clipPath>';
@@ -2787,9 +2809,10 @@
             }
             // kart notu yazıldıysa kurdeleye asılı küçük kart
             if (!opts.mini && opts.note) {
-                o += '<path d="M168,278 Q186,292 196,296" stroke="#B89A72" stroke-width=".9" fill="none"/>' +
+                o += '<g' + (vazo ? ' transform="translate(-4 -20)"' : '') + '>' +
+                    '<path d="M168,278 Q186,292 196,296" stroke="#B89A72" stroke-width=".9" fill="none"/>' +
                     '<g transform="translate(196 290) rotate(12)"><rect x="0" y="0" width="34" height="24" rx="3.5" fill="#FFFDF7" stroke="#D9C7A6" stroke-width="1"/><circle cx="4" cy="4" r="1.6" fill="#D9C7A6"/>' +
-                    '<path d="M17,17 C10,12 11,6.5 14.5,6.5 C16,6.5 17,7.5 17,8.7 C17,7.5 18,6.5 19.5,6.5 C23,6.5 24,12 17,17Z" fill="#E0788A"/></g>';
+                    '<path d="M17,17 C10,12 11,6.5 14.5,6.5 C16,6.5 17,7.5 17,8.7 C17,7.5 18,6.5 19.5,6.5 C23,6.5 24,12 17,17Z" fill="#E0788A"/></g></g>';
             }
 
             // seçilen ekstralar: büyük üçü sahnede, diğerleri küçük rozet olarak solda
@@ -2797,6 +2820,7 @@
                 const slots = { e_balloon: [226, -6, 94], e_teddy: [-10, 224, 104], e_chocolate: [230, 234, 96] };
                 let chip = 0;
                 opts.extras.forEach(id => {
+                    if (vazo && id === 'e_vase') return;
                     const sl = slots[id];
                     if (sl) o += '<svg x="' + sl[0] + '" y="' + sl[1] + '" width="' + sl[2] + '" height="' + sl[2] + '" viewBox="0 0 120 120" overflow="visible">' + extraArtInner(id) + '</svg>';
                     else { o += '<g transform="translate(8 ' + (46 + chip * 50) + ')"><circle cx="21" cy="21" r="22" fill="#fff" fill-opacity=".9" stroke="#C9D5C2"/><svg x="5" y="5" width="32" height="32" viewBox="0 0 120 120">' + extraArtInner(id) + '</svg></g>'; chip++; }
