@@ -767,6 +767,8 @@
                             <div class="absolute top-3 left-3 bg-forest text-cream text-xs font-semibold px-3 py-1.5 rounded-full shadow">
                                 <span id="totalStemsBadge">0</span> Dal Çiçek
                             </div>
+                            <!-- resmin üstünde durur: görünüp kaybolunca aşağıdaki düğmeleri kaydırmaz -->
+                            <p id="previewNote" class="hidden absolute left-3 text-rose font-semibold" style="top:3.1rem;max-width:min(7.5rem,16vw);font-size:.6rem;line-height:1.35">Resimde 24 dal görünür, siparişte hepsi hazırlanır.</p>
                         </div>
 
                         <div class="bk-summary mt-5 bg-cream rounded-2xl p-5 border border-sage/70 space-y-3">
@@ -787,7 +789,6 @@
                                 <span id="customBouquetPrice" class="font-serif text-2xl font-bold text-forest">₺0</span>
                             </div>
                             <p class="text-[11px] text-forestLight leading-relaxed">Fiyata ambalaj ve işçilik bedeli (<span id="wrapFeeText">₺120</span>) dahildir. Nihai tutar ve teslimat ücreti WhatsApp'ta onaylanır.</p>
-                            <p id="previewNote" class="hidden text-[11px] text-rose font-semibold leading-relaxed">Önizleme en fazla 24 çiçek gösterir; siparişiniz seçtiğiniz tam adetle hazırlanır.</p>
                         </div>
                     </div>
                 </div>
@@ -2570,21 +2571,28 @@
             return '<svg viewBox="-27 -27 54 54" class="w-full h-full" aria-hidden="true">' + flowerArt(f) + '</svg>';
         }
 
-        // Seçilen çiçekleri sırayla karıştırarak dağıt (renkler dengeli görünsün)
+        // Seçilen çiçekleri sırayla karıştırarak dağıt (renkler dengeli görünsün).
+        // Önizlemeye sığandan çok dal varsa yerler türlere oranla paylaştırılır: seçilen her tür görünür, bir dal eklemek diğerlerini değiştirmez.
         function orderedFlowers(counts) {
-            const remaining = {};
+            const cap = POSITIONS.length, remaining = {};
+            let sec = flowersCatalog.filter(f => counts[f.id] > 0);
+            if (sec.length > cap) sec = sec.slice().sort((a, b) => counts[b.id] - counts[a.id]).slice(0, cap);
+            const total = sec.reduce((t, f) => t + counts[f.id], 0);
             let left = 0;
-            flowersCatalog.forEach(f => { remaining[f.id] = counts[f.id] || 0; left += remaining[f.id]; });
+            sec.forEach(f => { remaining[f.id] = total <= cap ? counts[f.id] : Math.max(1, Math.floor(counts[f.id] * cap / total)); left += remaining[f.id]; });
+            const pay = f => counts[f.id] * cap / total - remaining[f.id]; // hak ettiğinden ne kadar az/çok yer aldı
+            while (total > cap && left !== cap) {
+                const ekle = left < cap, aday = ekle ? sec : sec.filter(f => remaining[f.id] > 1);
+                const f = aday.reduce((a, b) => (ekle ? pay(b) > pay(a) : pay(b) < pay(a)) ? b : a);
+                remaining[f.id] += ekle ? 1 : -1; left += ekle ? 1 : -1;
+            }
             const ordered = [];
             while (left > 0) {
-                flowersCatalog.forEach(f => {
-                    if (remaining[f.id] > 0 && left > 0) { ordered.push(f); remaining[f.id]--; left--; }
+                sec.forEach(f => {
+                    if (remaining[f.id] > 0) { ordered.push(f); remaining[f.id]--; left--; }
                 });
             }
-            const cap = POSITIONS.length;
-            return ordered.length > cap
-                ? Array.from({ length: cap }, (_, i) => ordered[Math.floor(i * ordered.length / cap)])
-                : ordered;
+            return ordered;
         }
 
         // Çiçek çizimi önbelleği: aynı çiçek (çizim + renk) bir kez çizilir, sonra kopyalanır (sınırsız çiçekte de akıcı)
@@ -2663,14 +2671,19 @@
         // Saplar, yeşillik ve çiçek başları (müşterinin seçmediği hiçbir çiçek bukete eklenmez)
         // vazo: saplar vazonun boynunda kesişir, camın içinde açılarak suya iner
         function flowersLayerHtml(counts, uid, uc, vazo) {
-            const placed = placeFlowers(counts), n = placed.length;
+            let placed = placeFlowers(counts);
+            // hiç çiçek seçilmemişken yeşilliğin yanında iki dal lavanta durur; süstür, sayıya ve fiyata girmez, ilk çiçek seçilince kalkar
+            if (!placed.length) {
+                const lav = { id: 'sus', shape: 'lavender', color: '#B8A1D9', center: '#7E6BA8' };
+                placed = [[131, 122, -13], [187, 128, 12]].map((q, i) => ({ f: lav, k: 'sus~' + i, x: q[0], y: q[1], r: q[2], s: 1.3 }));
+            }
+            const n = placed.length;
             if (vazo) placed.forEach(p => { p.y -= 4; }); // çiçekler vazonun ağzını kapatmasın
             const dalMi = p => window.C3 ? C3.dal(p.f.shape) : /^(leaf|lavender|cotton)$/.test(p.f.shape); // ince dallar arkada durur, çiçeklerin önünü kapatmaz
             if (window.C3) C3.buketBasla(placed.map(p => p.k));
-            const spread = n ? Math.max(...placed.map(p => Math.hypot((p.x - 160) / 1.35, p.y - 138))) : 0;
+            // yeşillik hep aynı boyda durur: çiçek eklendikçe yeni dal çıkmış gibi büyümez
+            const L = 150;
             let o = '';
-            // yeşillik buketin büyüklüğüne göre yayılır
-            const L = 120 + Math.min(70, spread * .8);
             if (uc) {
                 const dal = (ad, deg, len) => { const w = len * 1.21; return '<image ' + C3.ek(ad) + ' x="' + (-w / 2).toFixed(1) + '" y="' + (-w * .976).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + w.toFixed(1) + '" transform="translate(160 240) rotate(' + deg + ')"/>'; };
                 [['yesillik-dal2', -31, 1.13], ['yesillik-dal2', 33, 1.1], ['yesillik-dal1', -36, 1.2], ['yesillik-dal1', 37, 1.2], ['yesillik-dal2', -23, 1.17], ['yesillik-dal1', 26, 1.18], ['yesillik-dal2', -13, 1.16], ['yesillik-dal1', 15, 1.2], ['yesillik-dal1', -5, 1.14], ['yesillik-dal2', 5, 1.2]].forEach(g => { o += dal(g[0], g[1], L * g[2]); });
