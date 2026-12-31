@@ -163,7 +163,7 @@
         /* Video renkleri olduğu gibi görünür (üstünde krem perde yok). Mobil: yazısız, temiz bir blok.
            Masaüstü: tam genişlikte, 16:9 (kadraj kesilmez, fazla büyütülmez); yalnızca sol tarafta yazının okunması için koyu yeşil bir geçiş vardır. */
         .hero-tint { display:none; }
-        /* Bahçe sesi düğmesi: videonun köşesinde küçük, yarı saydam */
+        /* Arka plan müziği düğmesi: videonun köşesinde küçük, yarı saydam */
         #heroSes { position:absolute; z-index:20; top:.85rem; right:.85rem; width:2.75rem; height:2.75rem; border-radius:999px; display:flex; align-items:center; justify-content:center; color:#fff; background:rgba(24,57,43,.42); border:1px solid rgba(255,255,255,.45); transition:background .2s; }
         #heroSes:hover { background:rgba(24,57,43,.7); }
         #heroSes:focus-visible { outline:2px solid #fff; outline-offset:2px; }
@@ -613,24 +613,24 @@
             load();
         })();
         </script>
-        <button type="button" id="heroSes" aria-pressed="false" aria-label="Bahçe sesi" title="Bahçe sesini aç">
+        <button type="button" id="heroSes" aria-pressed="false" aria-label="Arka plan müziği" title="Müziği aç">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="ses-acik"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g><path class="ses-kapali" d="m16 9.5 5 5m0-5-5 5"/></svg>
         </button>
         <script>
-        // Bahçe sesi (video/bahce-sesi.m4a): kuş sesleri ve hafif esinti, videonun arkasında kısık çalar.
+        // Arka plan müziği (video/arka-muzik.m4a): çok hafif piyano ve fon, seyrek kuş sesi; videonun arkasında kısık çalar.
         // Tarayıcılar dokunmadan ses çalınmasına izin vermez: ilk dokunuş, tık ya da tuşta yumuşakça başlar.
         // Video ekrandan çıkınca ya da sekme değişince susar. Ziyaretçi kapatırsa bir daha kendiliğinden açılmaz.
-        // Kaynak: "Birdsong mild sunny day" (stephan, pdsounds.org), kamu malı.
+        // Kaynak: "First Light Particles" (Yoiyami, opengameart.org, CC0) ve "Birdsong mild sunny day" (stephan, pdsounds.org, kamu malı).
         (function () {
             var b = document.getElementById('heroSes'), layer = document.getElementById('heroVideoLayer');
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!b || !layer) return;
             if (!AC) { b.hidden = true; b.style.display = 'none'; return; }
-            var SES = .28, PAY = .5, UZUN = 33.04532879818594; // dosyanın başında ve sonunda yarım saniyelik pay var, döngü ek yeri duyulmaz
+            var SES = .5, PAY = .5, UZUN = 133; // dosyanın başında ve sonunda yarım saniyelik pay var, döngü ek yeri duyulmaz
             var KEY = 'bahce_sesi', acik = true, izin = false, gorunur = true, ctx, gain, src, yukleniyor = false, susTimer;
             try { acik = localStorage.getItem(KEY) !== '0'; } catch (e) {}
             if ((navigator.connection || {}).saveData) acik = false;
-            function ciz() { var c = acik && izin; b.setAttribute('aria-pressed', c ? 'true' : 'false'); b.title = c ? 'Bahçe sesini kapat' : 'Bahçe sesini aç'; }
+            function ciz() { var c = acik && izin; b.setAttribute('aria-pressed', c ? 'true' : 'false'); b.title = c ? 'Müziği kapat' : 'Müziği aç'; }
             function kur() {
                 if (ctx) return;
                 try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {} // iPhone: çalan müziği kesmez
@@ -639,7 +639,7 @@
             function yukle() {
                 if (src || yukleniyor) return;
                 yukleniyor = true;
-                fetch('video/bahce-sesi.m4a').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+                fetch('video/arka-muzik.m4a').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
                     .then(function (d) { return new Promise(function (ok, no) { ctx.decodeAudioData(d, ok, no); }); })
                     .then(function (buf) {
                         src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = PAY; src.loopEnd = PAY + UZUN;
